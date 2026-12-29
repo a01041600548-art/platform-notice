@@ -312,7 +312,7 @@
   .lu-casth { margin: 0 0 .1em; font-size: 1.35em; } .lu-casth small { font-size: .62em; font-weight: 500; color: var(--lu-muted); margin-left: .6em; } .lu-castsum { margin: 0 0 .7em; color: var(--lu-muted); } .lu-castsum b { color: var(--lu-ink); }
   .lu-castg { margin-top: .9em; } .lu-castg h4 { margin: 0; padding-bottom: .3em; font-size: .92em; font-weight: 800; color: var(--lu-muted); border-bottom: 1px solid var(--lu-ink); } .lu-castg h4 small { margin-left: .6em; font-weight: 500; }
   .lu-castr { display: grid; grid-template-columns: 9em 5em minmax(8em, 15em) minmax(0, 1fr); gap: 0 .9em; align-items: baseline; padding: .42em .2em; border-bottom: 1px solid var(--lu-line); } .lu-castr.u { background: color-mix(in srgb, var(--lu-ink) 6%, transparent); }
-  .lu-castr .no { font-weight: 800; font-variant-numeric: tabular-nums; } .lu-castr .w { color: var(--lu-muted); font-size: .92em; } .lu-castr .q { color: var(--lu-muted); } .lu-castr small { grid-column: 2 / -1; color: #b45309; font-size: .82em; }
+  .lu-castr .no { font-weight: 800; font-variant-numeric: tabular-nums; } .lu-castr .w { color: var(--lu-muted); font-size: .92em; } .lu-castr .q { color: var(--lu-muted); } .lu-castr small { grid-column: 2 / -1; color: #b45309; font-size: .82em; } .lu-castr small.d { grid-column: 3 / -1; color: var(--lu-muted); }
   .lu-castoff { display: flex; flex-wrap: wrap; gap: .4em; padding-top: .6em; } .lu-castoff > span { padding: .25em .7em; border: 1px dashed var(--lu-line); border-radius: 3px; color: var(--lu-muted); font-weight: 600; font-size: .92em; } .lu-castoff small { font-weight: 500; }
   @media (max-width: 720px) { .lu-castr { grid-template-columns: 7.4em 3.8em minmax(0, 1fr); gap: 0 .6em; } .lu-castr .w { grid-column: 2 / -1; } .lu-castr .w:empty { display: none; } }
   /* 상품 구성 */
@@ -599,34 +599,6 @@
     });
     t.append(tb); wrap.append(t); card.append(wrap);
     return card;
-  }
-
-  function regionPickers(D, G, state, rerender, onlyOps) {
-    const wrap = el('div', 'lu-regs');
-    // 방송구역이 여럿인 사업자는 고를 수 있게, 한 구역만 수집한 곳(LG헬로비전 등)은
-    // 선택지 없이 그 구역을 밝혀 둔다 — 조용히 빠지면 누락처럼 보인다
-    let ops = [...new Set(G.filter((g) => g.idx.length > 1).map((g) => g.op))];
-    if (onlyOps) ops = ops.filter((op) => onlyOps.has(op));
-    let single = [...new Set(G.filter((g) => g.idx.length === 1 && g.kind === '케이블'
-      && D.plats[g.idx[0]].region && D.plats[g.idx[0]].region !== 'SO 공통').map((g) => g.op))]
-      .filter((op) => !ops.includes(op));
-    if (onlyOps) single = single.filter((op) => onlyOps.has(op));
-    ops.forEach((op) => {
-      const regs = [...new Set(D.plats.filter((p) => p.op === op && p.kind === '케이블' && p.region && p.region !== 'SO 공통').map((p) => p.region))];
-      const lab = el('label'); lab.append(op);
-      const s = el('select'); regs.forEach((r) => s.append(new Option(r, r))); s.value = state.reg[op] || regs[0];
-      s.addEventListener('change', () => { state.reg[op] = s.value; rerender(); });
-      lab.append(s); wrap.append(lab);
-    });
-    single.forEach((op) => {
-      const p = D.plats.find((x) => x.op === op && x.kind === '케이블' && x.region);
-      if (!p) return;
-      const lab = el('label', 'lu-reg1'); lab.append(op);
-      const s = el('span', '', p.region + ' 기준');
-      s.title = op + '은(는) 방송구역별 채널표가 공개되지 않아 ' + p.region + ' 구역 하나만 수집했습니다. 다른 구역은 번호가 다를 수 있습니다.';
-      lab.append(s, el('i', 'lu-reg1-q', '?')); wrap.append(lab);
-    });
-    return wrap;
   }
 
   // 비교 플랫폼 선택(기본 3~5개 열 + 전체 보기)
@@ -1027,6 +999,7 @@
 
   const segBtn = (label, on, fn) => { const b = el('button', '', label); b.type = 'button'; b.setAttribute('aria-pressed', String(on)); b.addEventListener('click', fn); return b; };
   // 플랫폼·상품 유형·구역 고르기(플랫폼별 채널, 상품 구성이 함께 쓴다)
+  const regName = (p) => (p.region || '') + (p.area ? ' — ' + p.area : ''); // 담당 시군구가 있으면 함께 보여 준다
   function platBar(D, state, rerender) {
     const G = groupsOf(D); const g = G[state.pgk] || G[0]; const pg = platGroup(g.p);
     const btn = (label, on, fn, title) => { const b = el('button', '', label); b.type = 'button'; if (title) b.title = title; b.setAttribute('aria-pressed', String(on)); b.addEventListener('click', () => { fn(); rerender(); }); return b; };
@@ -1047,7 +1020,7 @@
     const r = el('div', 'lu-row');
     const types = G.map((x, k) => ({ x, k })).filter(({ x }) => x.op === g.op && platGroup(x.p) === pg);
     if (types.length > 1) { const q = el('div', 'lu-quick'); types.forEach(({ x, k }) => q.append(btn(tlabel(x.p), x === g, () => { state.pgk = k; }))); r.append(q); }
-    if (g.idx.length > 1) { const rs = el('select', 'lu-in'); rs.setAttribute('aria-label', '방송구역'); g.idx.forEach((i) => rs.append(new Option(D.plats[i].region, D.plats[i].region))); rs.value = D.plats[pick(D, g, state)].region; rs.addEventListener('change', () => { state.reg[g.op] = rs.value; rerender(); }); r.append(rs); }
+    if (g.idx.length > 1) { const rs = el('select', 'lu-in'); rs.setAttribute('aria-label', '방송구역'); g.idx.forEach((i) => rs.append(new Option(regName(D.plats[i]), D.plats[i].region))); rs.value = D.plats[pick(D, g, state)].region; rs.addEventListener('change', () => { state.reg[g.op] = rs.value; rerender(); }); r.append(rs); }
     bar.append(r); return { bar, r, g, btn };
   }
 
@@ -1071,7 +1044,7 @@
     const pi = pick(D, g, state), p = D.plats[pi];
     const list = D.chans.filter((c) => c.c[pi]).map((c) => ({ c, v: c.c[pi], st: evRecord(D, pi, c, c.c[pi]).status })).sort((x, y) => numv(x.v) - numv(y.v) || x.c.n.localeCompare(y.c.n, 'ko'));
     const ok = list.filter((x) => x.st === 'verified_present').length;
-    const top = el('div', 'lu-top'); const sc = el('div', 'scope'); sc.append(el('b', '', p.op + (p.kind === '케이블' ? ' ' + tlabel(p) : '') + (p.region ? ' ' + p.region : '')), ' · 채널 ', el('b', '', String(list.length)), '개');
+    const top = el('div', 'lu-top'); const sc = el('div', 'scope'); sc.append(el('b', '', p.op + (p.kind === '케이블' ? ' ' + tlabel(p) : '') + (p.region ? ' ' + p.region : '')), p.area ? ' ' + p.area : '', ' · 채널 ', el('b', '', String(list.length)), '개');
     const key = el('div', 'lu-key');
     [['v', '공식 채널표와 대조함 ' + ok], ['u', '아직 대조 전 ' + (list.length - ok)]].forEach(([c, l]) => { const s1 = el('span'); s1.append(el('i', c, '65'), l); key.append(s1); });
     const src = el('span', 'pct', '마지막 대조 ' + (((D.verifiedSrc || {})[pi] || {}).verifiedAt || '아직 없음') + ' · ' + p.src); src.title = '기준: ' + p.basis; key.append(src);
@@ -1101,13 +1074,14 @@
   }
 
   // ---- 채널별 송출 플랫폼: 나오는 곳과 안 나오는 곳을 한 표에 ----
+  const prodLabel = (p, v) => (v[1] < 0 ? '별도 가입 또는 상품 미확인' : p.prods && p.prods[v[1]] ? fullProd(p.prods[v[1]]) + (v[1] < p.prods.length - 1 ? ' 이상' : '') : '상품 미확인');
   function castBody(D, c) {
     const wrap = el('div', 'lu-cast'); const G = groupsOf(D); const on = [], off = [], unk = [];
     G.forEach((g) => {
       const m = new Map(), no = [], ask = [];
       g.idx.forEach((i) => {
         const v = c.c[i], r = evRecord(D, i, c, v);
-        if (v) { const k = v[0] + '|' + v[1] + '|' + r.status; if (!m.has(k)) m.set(k, { g, v, st: r.status, idx: [] }); m.get(k).idx.push(i); }
+        if (v) { const k = v[0] + '|' + r.status; if (!m.has(k)) m.set(k, { g, v, st: r.status, idx: [] }); m.get(k).idx.push(i); }
         else if (r.status === 'verified_absent' || (r.status === 'unknown' && (D.verifiedSrc || {})[i])) no.push(i); else ask.push(i);
       });
       [...m.values()].sort((a, b) => b.idx.length - a.idx.length).forEach((x) => on.push(x));
@@ -1121,10 +1095,13 @@
       const rows = on.filter((x) => platGroup(x.g.p) === pg); if (!rows.length) return;
       const sec = el('section', 'lu-castg'); sec.append(el('h4', '', pg)); let last = '';
       rows.forEach(({ g, v, st, idx }) => {
-        const p = D.plats[idx[0]]; const row = el('div', 'lu-castr' + (st === 'verified_present' ? '' : ' u')); const name = nm(g);
+        const row = el('div', 'lu-castr' + (st === 'verified_present' ? '' : ' u')); const name = nm(g);
         row.append(el('b', 'o', name === last ? '' : name), el('span', 'no', v[0] + '번')); last = name;
-        const pr = v[1] < 0 ? '별도 가입 또는 상품 미확인' : prodOf(p, v) ? fullProd(p.prods[v[1]]) + (v[1] < p.prods.length - 1 ? ' 이상' : '') : '최저 상품부터'; row.append(el('span', 'p' + (v[1] < 0 ? ' q' : ''), pr));
-        const w = el('span', 'w', regs(g, idx)); w.title = idx.map((i) => D.plats[i].region).filter(Boolean).join(', '); row.append(w);
+        // 구역마다 상품 이름과 단계가 다를 수 있어 칸마다 이름을 구한 뒤 합친다
+        const names = [...new Set(idx.map((i) => prodLabel(D.plats[i], c.c[i])))];
+        const pe = el('span', 'p' + (names.length === 1 && v[1] < 0 ? ' q' : ''), names.length > 2 ? '구역마다 다름' : names.join(' · ')); if (names.length > 1) pe.title = idx.map((i) => shortReg(D.plats[i].region || '') + ': ' + prodLabel(D.plats[i], c.c[i])).join('\n'); row.append(pe);
+        const w = el('span', 'w', regs(g, idx)); w.title = idx.map((i) => regName(D.plats[i])).filter(Boolean).join('\n'); row.append(w);
+        if (names.length > 2) row.append(el('small', 'd', names.map((n) => n + ': ' + idx.filter((i) => prodLabel(D.plats[i], c.c[i]) === n).map((i) => shortReg(D.plats[i].region || '')).join(', ')).join(' / ')));
         const pl = planned(D, idx[0], c.n); if (pl) row.append(el('small', '', planText(pl))); if (st !== 'verified_present') row.append(el('small', '', (STATUS_META[st] || STATUS_META.unknown).label));
         sec.append(row);
       });
@@ -1169,7 +1146,7 @@
       b.addEventListener('click', () => { state.psel = state.psel === k ? -1 : k; rerender(); }); cards.append(b);
     });
     box.append(cards);
-    box.append(el('p', 'lu-note', p.op + (p.region ? ' ' + p.region : '') + ' 채널 ' + all.length + '개 기준입니다. 낮은 상품의 채널은 높은 상품에도 들어갑니다. 상품을 누르면 그 상품만 봅니다.' + (approx ? ' 다만 딜라이브는 공식 자료에서 일부 채널이 높은 상품에 빠져 있어 실제와 몇 개 다를 수 있습니다.' : '') + (unk.length ? ' 별도 가입 채널이거나 상품을 확인하지 못한 ' + unk.length + '개는 개수에서 빼고 맨 아래에 따로 적었습니다.' : '')));
+    box.append(el('p', 'lu-note', p.op + (p.region ? ' ' + p.region : '') + (p.area ? '(' + p.area + ')' : '') + ' 채널 ' + all.length + '개 기준입니다. 낮은 상품의 채널은 높은 상품에도 들어갑니다. 상품을 누르면 그 상품만 봅니다.' + (approx ? ' 다만 딜라이브는 공식 자료에서 일부 채널이 높은 상품에 빠져 있어 실제와 몇 개 다를 수 있습니다.' : '') + (unk.length ? ' 별도 가입 채널이거나 상품을 확인하지 못한 ' + unk.length + '개는 개수에서 빼고 맨 아래에 따로 적었습니다.' : '')));
     const sec = (title, sub, items) => { const card = el('section', 'lu-card lu-sec'); const h = el('h4', '', title); h.append(el('small', '', sub)); card.append(h);
       const by = new Map(); items.forEach((x) => { const k = x.c.g || '장르 미지정'; if (!by.has(k)) by.set(k, []); by.get(k).push(x); });
       const o = (k) => { const i = GORDER.indexOf(k); return i < 0 ? 999 : i; };
