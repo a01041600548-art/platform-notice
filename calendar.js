@@ -3,55 +3,55 @@
    data = { updated, events: [{category, org, title, kind, date, url, note}] } */
 (function () {
   const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
-  const CAT_COLOR = { '방미통위': 'var(--c0)', '언론사': 'var(--c4)' };
+  const CAT_COLOR = { '방미통위': 'var(--c0)', '언론사': 'var(--c4)', '플랫폼': 'var(--plat)' };
   const ccol = (cat) => CAT_COLOR[cat] || 'var(--c6)';
   const WD = ['일', '월', '화', '수', '목', '금', '토'];
   const CSS = `
   .cal { display: flex; flex-direction: column; gap: 1.1em; }
   .cal-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8em; }
-  .cal-seg { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: color-mix(in srgb, var(--ink) 6%, var(--card)); border-radius: 14px; }
-  .cal-seg button { font: inherit; font-weight: 800; font-size: .92em; min-height: 40px; padding: 0 1em; border-radius: 10px; border: 0; background: transparent; color: var(--ink2); cursor: pointer; transition: background .15s, color .15s; }
-  .cal-seg button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .cal-seg { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: color-mix(in srgb, var(--ink) 6%, var(--card)); border-radius: var(--r); }
+  .cal-seg button { font: inherit; font-weight: 600; font-size: .92em; min-height: 40px; padding: 0 1em; border-radius: var(--r); border: 0; background: transparent; color: var(--ink2); cursor: pointer; transition: background .15s, color .15s; }
+  .cal-seg button[aria-pressed="true"] { background: var(--card); color: var(--ink); }
   .cal-stats { display: flex; flex-wrap: wrap; gap: .5em; font-size: .85em; color: var(--ink2); }
   .cal-stat { display: inline-flex; align-items: center; gap: .4em; font-weight: 700; }
   .cal-stat i { width: 9px; height: 9px; border-radius: 999px; display: inline-block; }
 
   .cal-nav { display: flex; align-items: center; justify-content: space-between; gap: .8em; padding: .3em .2em; }
-  .cal-nav h3 { margin: 0; font-size: 1.25em; font-weight: 800; }
+  .cal-nav h3 { margin: 0; font-size: 1.25em; font-weight: 600; }
   .cal-navbtns { display: flex; gap: .4em; align-items: center; }
-  .cal-navbtns button { min-height: 38px; min-width: 38px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-weight: 800; cursor: pointer; }
+  .cal-navbtns button { min-height: 38px; min-width: 38px; border-radius: var(--r); border: 1px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
   .cal-navbtns button:hover { background: color-mix(in srgb, var(--ink) 6%, var(--card)); }
   .cal-navbtns .today { min-width: auto; padding: 0 .9em; font-size: .85em; }
 
   /* minmax(0, 1fr)이 아니면 일정 제목(nowrap)의 최소너비가 열을 밀어내 날짜 칸이 제각각이 된다 */
   .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
-  .cal-wd { text-align: center; font-size: .78em; font-weight: 800; color: var(--ink2); padding: .3em 0; }
+  .cal-wd { text-align: center; font-size: .78em; font-weight: 600; color: var(--ink2); padding: .3em 0; }
   .cal-wd.sun { color: #dc2626; } .cal-wd.sat { color: #2563eb; }
-  .cal-cell { min-height: 5.6em; border: 1px solid var(--line); border-radius: 10px; background: var(--card); padding: .4em; display: flex; flex-direction: column; gap: .25em; cursor: pointer; text-align: left; font: inherit; color: inherit; }
+  .cal-cell { min-height: 5.6em; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); padding: .4em; display: flex; flex-direction: column; gap: .25em; cursor: pointer; text-align: left; font: inherit; color: inherit; }
   .cal-cell:hover { border-color: color-mix(in srgb, var(--c0) 55%, var(--line)); }
   .cal-cell.out { opacity: .35; }
   .cal-cell.today { border-color: var(--c0); box-shadow: inset 0 0 0 1.5px var(--c0); }
   .cal-cell.sel { background: color-mix(in srgb, var(--c0) 10%, var(--card)); border-color: var(--c0); }
-  .cal-cell .cd-num { font-weight: 800; font-size: .88em; font-variant-numeric: tabular-nums; }
+  .cal-cell .cd-num { font-weight: 600; font-size: .88em; font-variant-numeric: tabular-nums; }
   .cal-cell .cd-chips { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
   .cal-chip { display: block; font-size: .68em; font-weight: 700; color: #fff; border-radius: 5px; padding: .08em .4em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .cal-more { font-size: .68em; font-weight: 700; color: var(--ink2); }
 
-  .cal-detail { display: flex; flex-direction: column; gap: .7em; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow); padding: 1.1em 1.2em; }
-  .cal-detail h4 { margin: 0; font-size: 1.05em; font-weight: 800; }
+  .cal-detail { display: flex; flex-direction: column; gap: .7em; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); padding: 1.1em 1.2em; }
+  .cal-detail h4 { margin: 0; font-size: 1.05em; font-weight: 600; }
   .cal-detail .cal-empty { padding: 1em 0; text-align: center; color: var(--ink2); }
   .cal-jump { display: flex; flex-wrap: wrap; gap: .5em; justify-content: center; padding-bottom: .4em; }
-  .cal-jump button { font: inherit; font-weight: 700; font-size: .88em; min-height: 40px; padding: 0 1em; border-radius: 10px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+  .cal-jump button { font: inherit; font-weight: 700; font-size: .88em; min-height: 40px; padding: 0 1em; border-radius: var(--r); border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
   .cal-jump button:hover { border-color: var(--c0); color: var(--c0); }
   .cal-ev { display: flex; flex-direction: column; gap: .35em; padding: .8em 0; border-top: 1px dashed var(--line); }
   .cal-ev:first-of-type { border-top: 0; padding-top: 0; }
   .cal-badges { display: flex; flex-wrap: wrap; gap: .4em; align-items: center; }
-  .cal-cat { display: inline-flex; align-items: center; gap: .35em; font-size: .72em; font-weight: 800; padding: .15em .6em; border-radius: 999px; color: #fff; white-space: nowrap; }
+  .cal-cat { display: inline-flex; align-items: center; gap: .35em; font-size: .72em; font-weight: 600; padding: .15em .6em; border-radius: 999px; color: #fff; white-space: nowrap; }
   .cal-kind { display: inline-flex; font-size: .72em; font-weight: 700; color: var(--ink2); border: 1px solid var(--line); padding: .1em .55em; border-radius: 999px; white-space: nowrap; }
   .cal-org { font-weight: 700; color: var(--ink2); font-size: .88em; }
-  .cal-title { font-weight: 800; color: var(--ink); line-height: 1.4; }
+  .cal-title { font-weight: 600; color: var(--ink); line-height: 1.4; }
   .cal-note { font-size: .86em; color: var(--ink2); line-height: 1.5; }
-  .cal-ev-act a { font-size: .82em; font-weight: 800; color: var(--c0); white-space: nowrap; text-decoration: none; }
+  .cal-ev-act a { font-size: .82em; font-weight: 600; color: var(--c0); white-space: nowrap; text-decoration: none; }
   .cal-ev-act a:hover { text-decoration: underline; }
 
   @media (max-width: 640px) {
@@ -77,7 +77,7 @@
     if (e.kind) badges.append(el('span', 'cal-kind', e.kind));
     c.append(badges, el('div', 'cal-title', e.title));
     if (e.note) c.append(el('div', 'cal-note', e.note));
-    const a = linkEl(e.url, '원문 보기 ↗');
+    const a = linkEl(e.url, '원문 보기');
     if (a) { const act = el('div', 'cal-ev-act'); act.append(a); c.append(act); }
     return c;
   }
@@ -98,15 +98,15 @@
     const wrap = el('div', 'cal');
     const top = el('div', 'cal-top');
     const seg = el('div', 'cal-seg');
-    const cats = ['all', '방미통위', '언론사'].filter((c) => c === 'all' || events.some((e) => e.category === c));
-    const labels = { all: '전체' };
+    const cats = ['all', '플랫폼', '방미통위', '언론사'].filter((c) => c === 'all' || events.some((e) => e.category === c));
+    const labels = { all: '전체', '플랫폼': '플랫폼 적용일' };
     const buttons = cats.map((c) => {
       const b = el('button', null, labels[c] || c); b.type = 'button'; b.setAttribute('aria-pressed', String(c === state.cat));
       b.addEventListener('click', () => { state.cat = c; buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b))); renderAll(); });
       seg.append(b); return b;
     });
     const stats = el('div', 'cal-stats');
-    ['방미통위', '언론사'].forEach((c) => {
+    ['플랫폼', '방미통위', '언론사'].forEach((c) => {
       const n = events.filter((e) => e.category === c).length;
       if (!n) return;
       const s = el('span', 'cal-stat'); const dot = el('i'); dot.style.background = ccol(c);
