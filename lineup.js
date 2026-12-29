@@ -25,53 +25,57 @@
   const MINE = () => document.body.classList.contains('mine');
   const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   const CSS = `
+  /* --lu-* 토큰은 보통 #lineupTab 안에서만 정의된다. 근거 패널·상세 다이얼로그는
+     document.body에 직접 붙어(#lineupTab 바깥) 그 값을 상속받지 못해 배경이
+     투명해지는 문제가 있었다 — :root에 동일한 기본값을 둬서 해결한다. */
+  :root { --lu-bg: var(--bg); --lu-card: var(--card); --lu-ink: var(--ink); --lu-muted: var(--ink2); --lu-line: var(--line); --lu-accent: var(--navy, var(--c0)); }
   .lu { display: flex; flex-direction: column; gap: 1.3em; position: relative; }
-  .lu-card { background: var(--lu-card); border: 1px solid var(--lu-line); border-radius: var(--r); }
-  .lu-seg { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: color-mix(in srgb, var(--lu-ink) 6%, var(--lu-card)); border-radius: var(--r); width: fit-content; max-width: 100%; }
-  .lu-seg button { font: inherit; font-weight: 600; min-height: 42px; padding: 0 1.05em; border-radius: var(--r); border: 0; background: transparent; color: var(--lu-muted); cursor: pointer; transition: background .15s, color .15s; }
-  .lu-seg button[aria-pressed="true"] { background: var(--lu-card); color: var(--lu-ink); }
+  .lu-card { background: var(--lu-card); border: 1px solid var(--lu-line); border-radius: 18px; box-shadow: 0 1px 2px rgba(16,24,40,.05), 0 8px 24px rgba(16,24,40,.05); }
+  .lu-seg { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: color-mix(in srgb, var(--lu-ink) 6%, var(--lu-card)); border-radius: 14px; width: fit-content; max-width: 100%; }
+  .lu-seg button { font: inherit; font-weight: 800; min-height: 42px; padding: 0 1.05em; border-radius: 10px; border: 0; background: transparent; color: var(--lu-muted); cursor: pointer; transition: background .15s, color .15s; }
+  .lu-seg button[aria-pressed="true"] { background: var(--lu-card); color: var(--lu-ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
   .lu-type { display: flex; flex-wrap: wrap; gap: .45em; }
-  .lu-type button { font: inherit; font-weight: 600; font-size: .92em; min-height: 40px; padding: 0 1em; border-radius: 999px; cursor: pointer; border: 1px solid color-mix(in srgb, var(--tc) 40%, transparent); color: var(--tc); background: color-mix(in srgb, var(--tc) 8%, var(--lu-card)); }
+  .lu-type button { font: inherit; font-weight: 800; font-size: .92em; min-height: 40px; padding: 0 1em; border-radius: 999px; cursor: pointer; border: 1.5px solid color-mix(in srgb, var(--tc) 40%, transparent); color: var(--tc); background: color-mix(in srgb, var(--tc) 8%, var(--lu-card)); }
   .lu-type button[aria-pressed="true"] { background: var(--tc); color: #fff; border-color: var(--tc); }
-  .tb { display: inline-flex; align-items: center; font-size: .72em; font-weight: 600; padding: .12em .55em; border-radius: 6px; color: #fff; background: var(--tc); letter-spacing: .02em; white-space: nowrap; }
+  .tb { display: inline-flex; align-items: center; font-size: .72em; font-weight: 800; padding: .12em .55em; border-radius: 6px; color: #fff; background: var(--tc); letter-spacing: .02em; white-space: nowrap; }
   .rb { display: inline-flex; align-items: center; gap: .25em; font-size: .78em; font-weight: 700; color: var(--lu-muted); white-space: nowrap; }
   .rb::before { content: '📍'; font-size: .9em; }
   .lu-me { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26em), 1fr)); gap: 1em; }
-  .lu-mecard { padding: 1.2em 1.3em; display: flex; flex-direction: column; gap: .8em; background: var(--card); }
-  .lu-mecard h3 { margin: 0; font-size: 1.25em; font-weight: 600; display: flex; align-items: center; gap: .45em; }
+  .lu-mecard { padding: 1.2em 1.3em; display: flex; flex-direction: column; gap: .8em; background: linear-gradient(160deg, color-mix(in srgb, var(--lu-accent) 10%, var(--lu-card)) 0%, var(--lu-card) 55%); }
+  .lu-mecard h3 { margin: 0; font-size: 1.25em; font-weight: 800; display: flex; align-items: center; gap: .45em; }
   .lu-mecard h3 small { font-size: .62em; font-weight: 700; color: var(--lu-muted); }
   .lu-merow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .2em .8em; align-items: center; padding: .55em 0; border-top: 1px dashed var(--lu-line); }
   .lu-merow:first-of-type { border-top: 0; }
-  .lu-merow .who { display: flex; align-items: center; gap: .45em; flex-wrap: wrap; font-weight: 600; }
-  .lu-merow .num { font-size: 1.45em; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+  .lu-merow .who { display: flex; align-items: center; gap: .45em; flex-wrap: wrap; font-weight: 800; }
+  .lu-merow .num { font-size: 1.45em; font-weight: 800; font-variant-numeric: tabular-nums; text-align: right; }
   .lu-merow .num.na { font-size: .95em; color: var(--lu-muted); font-weight: 700; }
   .lu-merow small { grid-column: 1 / -1; color: var(--lu-muted); font-size: .82em; }
   .lu-bar { padding: 1em 1.1em; display: flex; flex-direction: column; gap: .8em; }
   .lu-row { display: flex; flex-wrap: wrap; gap: .6em; align-items: center; }
   .lu-row > b { font-size: .85em; color: var(--lu-muted); min-width: 4.5em; }
-  .lu-in { font: inherit; min-height: 46px; padding: 0 1em; border-radius: var(--r); border: 1px solid var(--lu-line); background: var(--lu-bg); color: var(--lu-ink); min-width: 0; }
+  .lu-in { font: inherit; min-height: 46px; padding: 0 1em; border-radius: 12px; border: 1.5px solid var(--lu-line); background: var(--lu-bg); color: var(--lu-ink); min-width: 0; }
   input.lu-in { flex: 1 1 15em; }
   select.lu-in { font-weight: 700; }
   .lu-regs { display: flex; flex-wrap: wrap; gap: .6em; }
-  .lu-regs label { display: inline-flex; align-items: center; gap: .45em; font-weight: 600; font-size: .9em; padding: .25em .35em .25em .8em; border-radius: var(--r); background: color-mix(in srgb, var(--lu-ink) 5%, var(--lu-card)); }
-  .lu-regs select { font: inherit; font-weight: 700; min-height: 38px; border-radius: var(--r); border: 1px solid var(--lu-line); background: var(--lu-card); color: var(--lu-ink); padding: 0 .6em; }
+  .lu-regs label { display: inline-flex; align-items: center; gap: .45em; font-weight: 800; font-size: .9em; padding: .25em .35em .25em .8em; border-radius: 12px; background: color-mix(in srgb, var(--lu-ink) 5%, var(--lu-card)); }
+  .lu-regs select { font: inherit; font-weight: 700; min-height: 38px; border-radius: 9px; border: 1.5px solid var(--lu-line); background: var(--lu-card); color: var(--lu-ink); padding: 0 .6em; }
   .lu-g { display: flex; flex-wrap: wrap; gap: .4em; }
-  .lu-g button { font: inherit; font-size: .86em; font-weight: 600; min-height: 34px; padding: 0 .8em; border-radius: 999px; cursor: pointer; color: var(--gc); background: color-mix(in srgb, var(--gc) 9%, var(--lu-card)); border: 1px solid color-mix(in srgb, var(--gc) 35%, transparent); }
+  .lu-g button { font: inherit; font-size: .86em; font-weight: 800; min-height: 34px; padding: 0 .8em; border-radius: 999px; cursor: pointer; color: var(--gc); background: color-mix(in srgb, var(--gc) 9%, var(--lu-card)); border: 1.5px solid color-mix(in srgb, var(--gc) 35%, transparent); }
   .lu-g button[aria-pressed="true"] { background: var(--gc); color: #fff; border-color: var(--gc); }
   .lu-g button small { opacity: .7; margin-left: .3em; }
   .lu-wrap { overflow: auto; max-height: 72vh; }
   .lu-t { border-collapse: separate; border-spacing: 0; width: max-content; min-width: 100%; font-variant-numeric: tabular-nums; }
   .lu-t th, .lu-t td { padding: .7em .75em; border-bottom: 1px solid var(--lu-line); text-align: center; white-space: nowrap; font-size: .97em; }
   .lu-t.dense th, .lu-t.dense td { padding: .4em .6em; font-size: .9em; }
-  .lu-t thead th { position: sticky; top: 0; z-index: 2; background: var(--lu-card); font-size: .85em; font-weight: 600; color: var(--lu-ink); border-bottom: 1px solid var(--lu-line); vertical-align: bottom; line-height: 1.35; }
+  .lu-t thead th { position: sticky; top: 0; z-index: 2; background: var(--lu-card); font-size: .85em; font-weight: 800; color: var(--lu-ink); border-bottom: 2px solid var(--lu-line); vertical-align: bottom; line-height: 1.35; }
   .lu-t thead th .tb { margin-bottom: .3em; }
   .lu-t thead th .rb { display: flex; justify-content: center; margin-top: .2em; }
   .lu-t th.ch, .lu-t td.ch { position: sticky; left: 0; z-index: 1; background: var(--lu-card); text-align: left; min-width: 11.5em; max-width: 15em; white-space: normal; border-right: 1px solid var(--lu-line); }
   .lu-t thead th.ch { z-index: 3; }
-  .lu-t td.ch { font-weight: 600; box-shadow: inset 4px 0 0 var(--gc); padding-left: 1em; }
+  .lu-t td.ch { font-weight: 800; box-shadow: inset 4px 0 0 var(--gc); padding-left: 1em; }
   .lu-t td.ch small { display: block; font-weight: 600; font-size: .78em; color: var(--lu-muted); margin-top: .1em; }
   .lu-t tr.me td { background: color-mix(in srgb, var(--lu-accent) 8%, var(--lu-card)); }
-  .lu-t td.no { font-weight: 600; font-size: 1.02em; cursor: pointer; }
+  .lu-t td.no { font-weight: 800; font-size: 1.02em; cursor: pointer; }
   .lu-t td.no:hover, .lu-t td.na:hover { outline: 1.5px dashed color-mix(in srgb, var(--lu-accent) 50%, transparent); outline-offset: -1.5px; }
   .lu-t td.no.t1 { color: #2563eb; } .lu-t td.no.t2 { color: #7c3aed; } .lu-t td.no.t3 { color: #db2777; }
   .lu-t td.na { color: var(--lu-muted); font-size: .82em; font-weight: 700; cursor: pointer; }
@@ -79,14 +83,14 @@
   .lu-t tbody tr:hover td { background: color-mix(in srgb, var(--lu-ink) 3.5%, var(--lu-card)); }
   .lu-t .gl { border-left: 1px solid var(--lu-line); }
   .lu-leg { display: flex; flex-wrap: wrap; gap: .35em 1.1em; font-size: .84em; color: var(--lu-muted); align-items: center; }
-  .lu-leg i { font-style: normal; font-weight: 600; }
+  .lu-leg i { font-style: normal; font-weight: 800; }
   .lu-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.5em), 1fr)); gap: .5em; }
-  .lu-item { display: grid; grid-template-columns: 3.6em minmax(0, 1fr); gap: .1em .6em; align-items: center; background: var(--lu-card); border: 1px solid var(--lu-line); border-radius: var(--r); padding: .55em .7em; box-shadow: inset 4px 0 0 var(--gc); }
-  .lu-item b { font-size: 1.15em; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; grid-row: span 2; }
+  .lu-item { display: grid; grid-template-columns: 3.6em minmax(0, 1fr); gap: .1em .6em; align-items: center; background: var(--lu-card); border: 1px solid var(--lu-line); border-radius: 12px; padding: .55em .7em; box-shadow: inset 4px 0 0 var(--gc); }
+  .lu-item b { font-size: 1.15em; font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; grid-row: span 2; }
   .lu-item span { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .lu-item small { font-size: .74em; color: var(--lu-muted); }
   .lu-item.me { background: color-mix(in srgb, var(--lu-accent) 10%, var(--lu-card)); border-color: color-mix(in srgb, var(--lu-accent) 45%, var(--lu-line)); }
-  .lu-sub { margin: .4em 0 0; font-size: 1.02em; font-weight: 600; display: flex; align-items: center; gap: .5em; }
+  .lu-sub { margin: .4em 0 0; font-size: 1.02em; font-weight: 800; display: flex; align-items: center; gap: .5em; }
   .lu-sub::before { content: ''; width: .75em; height: .75em; border-radius: 4px; background: var(--gc); }
   .lu-info { padding: .9em 1.1em; display: flex; flex-wrap: wrap; gap: .4em 1.3em; font-size: .9em; align-items: center; }
   .lu-note { margin: 0; font-size: .86em; color: var(--lu-muted); line-height: 1.65; }
@@ -94,45 +98,45 @@
   .lu-rgcard { padding: 1em 1.1em; display: flex; flex-direction: column; gap: .6em; }
   .lu-rgcard h4 { margin: 0; display: flex; align-items: center; gap: .5em; font-size: 1.05em; }
   details.lu-rgcard { padding: .85em 1.1em; }
-  details.lu-rgcard summary { cursor: pointer; display: flex; align-items: center; flex-wrap: wrap; gap: .5em; font-size: 1.05em; font-weight: 600; list-style: revert; }
+  details.lu-rgcard summary { cursor: pointer; display: flex; align-items: center; flex-wrap: wrap; gap: .5em; font-size: 1.05em; font-weight: 800; list-style: revert; }
   details.lu-rgcard summary::marker { color: var(--lu-muted); }
   details.lu-rgcard[open] summary { margin-bottom: .6em; }
   .lu-rgstat { margin-left: auto; font-size: .78em; font-weight: 700; color: var(--lu-muted); }
   .lu-rgl { display: grid; grid-template-columns: 1fr auto; gap: 0; }
   .lu-rgl div { padding: .38em .2em; border-bottom: 1px solid var(--lu-line); font-size: .92em; }
-  .lu-rgl div:nth-child(2n) { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .lu-rgl div:nth-child(2n) { text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; }
   .lu-rgl div.diff { color: var(--lu-accent); }
-  .lu-more { font: inherit; font-weight: 600; min-height: 46px; border-radius: var(--r); border: 1px solid var(--lu-line); background: var(--lu-card); color: var(--lu-ink); cursor: pointer; }
+  .lu-more { font: inherit; font-weight: 800; min-height: 46px; border-radius: 12px; border: 1.5px solid var(--lu-line); background: var(--lu-card); color: var(--lu-ink); cursor: pointer; }
 
-  .lu-mesum { padding: 1.1em 1.2em; display: flex; flex-direction: column; gap: .8em; background: var(--card); }
+  .lu-mesum { padding: 1.1em 1.2em; display: flex; flex-direction: column; gap: .8em; background: linear-gradient(160deg, color-mix(in srgb, var(--lu-accent) 8%, var(--lu-card)) 0%, var(--lu-card) 45%); }
   .lu-mesum-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3em 1em; }
-  .lu-mesum-h h3 { margin: 0; font-size: 1.2em; font-weight: 600; }
+  .lu-mesum-h h3 { margin: 0; font-size: 1.2em; font-weight: 800; }
   .lu-mesum-h span { font-size: .85em; color: var(--lu-muted); }
   .lu-wrap2 { overflow-x: auto; }
   .lu-mt { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-  .lu-mt th { text-align: right; font-size: .85em; color: var(--lu-muted); font-weight: 600; padding: .5em .7em; border-bottom: 1px solid var(--lu-line); white-space: nowrap; }
+  .lu-mt th { text-align: right; font-size: .85em; color: var(--lu-muted); font-weight: 800; padding: .5em .7em; border-bottom: 2px solid var(--lu-line); white-space: nowrap; }
   .lu-mt th:first-child { text-align: left; }
   .lu-mt td { padding: .55em .7em; border-bottom: 1px solid var(--lu-line); vertical-align: middle; }
-  .lu-mt td.lw { font-weight: 600; white-space: nowrap; }
+  .lu-mt td.lw { font-weight: 800; white-space: nowrap; }
   @media (max-width: 720px) { .lu-mt { font-size: .9em; } .lu-mt td.lw { white-space: normal; } .lu-mt td, .lu-mt th { padding-left: .4em; padding-right: .4em; } .lu-mt td.n b { font-size: 1.2em; } }
   .lu-mt td.n em.lu-prod { display: block; font-style: normal; font-size: .72em; font-weight: 700; color: var(--lu-muted); margin-top: .1em; white-space: nowrap; }
   td.gl small.lu-cp { display: block; font-size: .66em; font-weight: 600; opacity: .85; white-space: nowrap; line-height: 1.2; }
   .lu-mt td.lw small { display: block; font-weight: 600; font-size: .78em; color: var(--lu-muted); margin-top: .15em; }
   .lu-mt td.n { text-align: right; white-space: nowrap; }
-  .lu-mt td.n b { font-size: 1.35em; font-weight: 600; }
+  .lu-mt td.n b { font-size: 1.35em; font-weight: 800; }
   .lu-mt td.n small { display: block; font-size: .76em; color: var(--lu-muted); font-weight: 700; }
-  .lu-mt td.na { color: color-mix(in srgb, var(--lu-muted) 50%, transparent); text-align: right; font-weight: 600; }
+  .lu-mt td.na { color: color-mix(in srgb, var(--lu-muted) 50%, transparent); text-align: right; font-weight: 800; }
   .lu-mt tr.det td { padding: 0 .7em .6em; border-bottom: 1px solid var(--lu-line); }
-  .lu-mt details summary { cursor: pointer; font-size: .85em; font-weight: 600; color: var(--lu-accent); padding: .2em 0; }
+  .lu-mt details summary { cursor: pointer; font-size: .85em; font-weight: 800; color: var(--lu-accent); padding: .2em 0; }
   .lu-detg { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5em, 1fr)); gap: .35em; margin-top: .4em; }
   .lu-detg div { display: flex; gap: .5em; align-items: baseline; background: color-mix(in srgb, var(--lu-ink) 4%, var(--lu-card)); border-radius: 8px; padding: .3em .55em; font-size: .85em; }
   .lu-detg span { flex: 1; color: var(--lu-muted); font-weight: 700; }
   .lu-detg b { font-variant-numeric: tabular-nums; } .lu-detg b.df { color: var(--lu-accent); } .lu-detg b.na { color: var(--lu-muted); }
   .lu-fold { display: flex; justify-content: space-between; align-items: center; gap: .6em; }
-  .lu-fold button { font: inherit; font-size: .85em; font-weight: 600; border: 0; background: transparent; color: var(--lu-muted); cursor: pointer; }
-  .lu-ev { display: inline-block; margin-left: .25em; font-size: .78em; font-weight: 600; cursor: help; vertical-align: top; }
+  .lu-fold button { font: inherit; font-size: .85em; font-weight: 800; border: 0; background: transparent; color: var(--lu-muted); cursor: pointer; }
+  .lu-ev { display: inline-block; margin-left: .25em; font-size: .78em; font-weight: 800; cursor: help; vertical-align: top; }
   .lu-ev.vp { color: #16a34a; } .lu-ev.vc { color: var(--warn, #a16207); } .lu-ev.va { color: var(--lu-muted); } .lu-ev.ef, .lu-ev.ff { color: var(--bad, #c2410c); }
-  .lu-tu { display: inline-block; margin-left: .2em; font-size: .72em; font-weight: 600; color: var(--lu-muted); cursor: help; vertical-align: top; }
+  .lu-tu { display: inline-block; margin-left: .2em; font-size: .72em; font-weight: 800; color: var(--lu-muted); cursor: help; vertical-align: top; }
   @media (max-width: 720px) {
     .lu-seg button { min-height: 38px; padding: 0 .8em; font-size: .92em; }
     .lu-in { min-height: 42px; } input.lu-in, select.lu-in { flex: 1 1 100%; }
@@ -154,47 +158,47 @@
   @media (max-width: 720px) { .lu-leg { font-size: .78em; gap: .3em .8em; } }
   .lu-t td.ch:hover { background: color-mix(in srgb, var(--lu-accent) 6%, var(--lu-card)); }
   .lu-t td.ch::after { content: '상세 ›'; display: block; font-size: .72em; font-weight: 700; color: var(--lu-accent); margin-top: .25em; opacity: .85; }
-  dialog.lu-dialog { border: 0; border-radius: var(--r); padding: 0; width: min(92vw, 42em); max-height: 85vh; color: var(--lu-ink); background: var(--lu-card); box-shadow: 0 24px 60px rgba(0,0,0,.3); }
+  dialog.lu-dialog { border: 0; border-radius: 18px; padding: 0; width: min(92vw, 42em); max-height: 85vh; color: var(--lu-ink); background: var(--lu-card); box-shadow: 0 24px 60px rgba(0,0,0,.3); }
   dialog.lu-dialog::backdrop { background: rgba(10,10,10,.5); }
   .lu-dialog-h { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 1em; padding: 1em 1.2em; border-bottom: 1px solid var(--lu-line); background: var(--lu-card); }
-  .lu-dialog-h h3 { margin: 0; font-size: 1.2em; font-weight: 600; }
-  .lu-dialog-x { font: inherit; min-width: 36px; min-height: 36px; border-radius: var(--r); border: 1px solid var(--lu-line); background: var(--lu-bg); color: var(--lu-ink); cursor: pointer; }
+  .lu-dialog-h h3 { margin: 0; font-size: 1.2em; font-weight: 800; }
+  .lu-dialog-x { font: inherit; min-width: 36px; min-height: 36px; border-radius: 10px; border: 1.5px solid var(--lu-line); background: var(--lu-bg); color: var(--lu-ink); cursor: pointer; }
   .lu-dialog-body { padding: .4em 1.2em 1.3em; overflow-y: auto; }
   .lu-cd-op { padding: .9em 0; border-bottom: 1px solid var(--lu-line); }
   .lu-cd-op:last-child { border-bottom: 0; }
-  .lu-cd-op h4 { margin: 0 0 .5em; font-size: .98em; font-weight: 600; }
+  .lu-cd-op h4 { margin: 0 0 .5em; font-size: .98em; font-weight: 800; }
   .lu-cd-t { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
   .lu-cd-t td { padding: .35em .3em; border-bottom: 1px dashed var(--lu-line); vertical-align: middle; font-size: .92em; }
   .lu-cd-t tr:last-child td { border-bottom: 0; }
-  .lu-cd-t td.n { font-weight: 600; font-size: 1.05em; text-align: center; white-space: nowrap; }
+  .lu-cd-t td.n { font-weight: 800; font-size: 1.05em; text-align: center; white-space: nowrap; }
   .lu-cd-t td.tier { text-align: right; color: var(--lu-muted); white-space: nowrap; }
-  .lu-cd-t td.tier b { color: var(--lu-accent); font-weight: 600; }
+  .lu-cd-t td.tier b { color: var(--lu-accent); font-weight: 800; }
   .lu-cd-sum { display: flex; flex-wrap: wrap; gap: .4em; margin: 0 0 .2em; }
-  .lu-cd-chip { font-size: .82em; font-weight: 600; padding: .25em .7em; border-radius: 999px; background: color-mix(in srgb, var(--lu-accent) 12%, var(--lu-card)); color: var(--lu-accent); }
+  .lu-cd-chip { font-size: .82em; font-weight: 800; padding: .25em .7em; border-radius: 999px; background: color-mix(in srgb, var(--lu-accent) 12%, var(--lu-card)); color: var(--lu-accent); }
   .lu-cd-t td.nums { display: flex; flex-wrap: wrap; gap: .4em; justify-content: flex-end; padding: .5em .2em; }
   .lu-cd-unit { display: inline-flex; align-items: baseline; gap: .3em; padding: .2em .6em; border-radius: 8px; background: color-mix(in srgb, var(--lu-ink) 5%, var(--lu-card)); white-space: nowrap; }
-  .lu-cd-unit .lu-cd-t2 { font-style: normal; font-size: .72em; font-weight: 600; color: var(--lu-muted); }
-  .lu-cd-unit b { font-size: 1.02em; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .lu-cd-unit .lu-cd-t2 { font-style: normal; font-size: .72em; font-weight: 800; color: var(--lu-muted); }
+  .lu-cd-unit b { font-size: 1.02em; font-weight: 800; font-variant-numeric: tabular-nums; }
   .lu-cd-unit small { font-size: .72em; color: var(--lu-muted); }
   .lu-cd-unit small.unk { color: var(--warn, #a16207); }
-  .lu-pg { display: inline-block; font-size: .68em; font-weight: 600; padding: .1em .5em; border-radius: 999px; color: #fff; background: var(--pgc, #64748b); }
+  .lu-pg { display: inline-block; font-size: .68em; font-weight: 800; padding: .1em .5em; border-radius: 999px; color: #fff; background: var(--pgc, #64748b); }
   .lu-regs label.lu-reg1 { padding-right: .7em; }
   .lu-regs label.lu-reg1 span { font-weight: 700; color: var(--lu-muted); }
-  .lu-reg1-q { font-style: normal; display: inline-flex; align-items: center; justify-content: center; width: 1.25em; height: 1.25em; border-radius: 50%; font-size: .78em; font-weight: 600; background: color-mix(in srgb, var(--lu-muted) 22%, transparent); color: var(--lu-muted); cursor: help; }
+  .lu-reg1-q { font-style: normal; display: inline-flex; align-items: center; justify-content: center; width: 1.25em; height: 1.25em; border-radius: 50%; font-size: .78em; font-weight: 800; background: color-mix(in srgb, var(--lu-muted) 22%, transparent); color: var(--lu-muted); cursor: help; }
   .lu-empty-list { font-variant-numeric: tabular-nums; word-break: break-all; }
 
   /* ---- F. 업무 화면 개편 — 상단 바 ---- */
   .lu-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .7em; padding: .2em 0; }
   .lu-top .scope { font-size: .92em; color: var(--lu-muted); font-weight: 700; }
   .lu-top .scope b { color: var(--lu-ink); font-variant-numeric: tabular-nums; }
-  .lu-export { font: inherit; font-weight: 600; font-size: .88em; min-height: 42px; padding: 0 1.1em; border-radius: var(--r); border: 1px solid var(--lu-accent); background: color-mix(in srgb, var(--lu-accent) 10%, var(--lu-card)); color: var(--lu-accent); cursor: pointer; }
+  .lu-export { font: inherit; font-weight: 800; font-size: .88em; min-height: 42px; padding: 0 1.1em; border-radius: 10px; border: 1.5px solid var(--lu-accent); background: color-mix(in srgb, var(--lu-accent) 10%, var(--lu-card)); color: var(--lu-accent); cursor: pointer; }
   .lu-export:hover { background: color-mix(in srgb, var(--lu-accent) 18%, var(--lu-card)); }
 
   /* ---- 상태 요약 바 ---- */
   .lu-stat { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5em, 1fr)); gap: .6em; padding: 1em 1.1em; }
-  .lu-stat button { font: inherit; text-align: left; border-radius: var(--r); border: 1px solid var(--lu-line); background: var(--lu-bg); cursor: pointer; padding: .7em .9em; display: flex; flex-direction: column; gap: .15em; }
+  .lu-stat button { font: inherit; text-align: left; border-radius: 12px; border: 1.5px solid var(--lu-line); background: var(--lu-bg); cursor: pointer; padding: .7em .9em; display: flex; flex-direction: column; gap: .15em; }
   .lu-stat button[aria-pressed="true"] { border-color: var(--lu-accent); background: color-mix(in srgb, var(--lu-accent) 10%, var(--lu-bg)); }
-  .lu-stat button b { font-size: 1.5em; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .lu-stat button b { font-size: 1.5em; font-weight: 800; font-variant-numeric: tabular-nums; }
   .lu-stat button span { font-size: .84em; font-weight: 700; color: var(--lu-muted); display: flex; align-items: center; gap: .35em; }
   .lu-stat .dot { width: .6em; height: .6em; border-radius: 50%; display: inline-block; flex: none; }
   .lu-stat .d-vp { background: #15803d; } .lu-stat .d-vc { background: var(--warn, #a16207); } .lu-stat .d-ef { background: var(--bad, #c2410c); } .lu-stat .d-ff { background: #6b7280; }
@@ -206,24 +210,24 @@
   .lu-tool2 { display: flex; flex-wrap: wrap; gap: .6em 1em; align-items: flex-start; }
   .lu-fld { display: flex; flex-direction: column; gap: .3em; min-width: 9em; flex: 1 1 11em; }
   .lu-fld-wide { flex: 2 1 22em; }
-  .lu-fld > span { font-size: .78em; font-weight: 600; color: var(--lu-muted); }
+  .lu-fld > span { font-size: .78em; font-weight: 800; color: var(--lu-muted); }
   .lu-chips { display: flex; flex-wrap: wrap; gap: .4em; align-items: center; padding-top: .2em; }
   .lu-chip { display: inline-flex; align-items: center; gap: .35em; font-size: .82em; font-weight: 700; padding: .3em .35em .3em .8em; border-radius: 999px; background: color-mix(in srgb, var(--lu-accent) 12%, var(--lu-card)); color: var(--lu-accent); border: 1px solid color-mix(in srgb, var(--lu-accent) 35%, transparent); }
   .lu-chip button { font: inherit; width: 1.4em; height: 1.4em; border-radius: 50%; border: 0; background: color-mix(in srgb, var(--lu-accent) 18%, transparent); color: inherit; cursor: pointer; line-height: 1; }
-  .lu-reset { font: inherit; font-weight: 600; font-size: .82em; border: 0; background: transparent; color: var(--lu-muted); text-decoration: underline; cursor: pointer; padding: .3em .2em; }
+  .lu-reset { font: inherit; font-weight: 800; font-size: .82em; border: 0; background: transparent; color: var(--lu-muted); text-decoration: underline; cursor: pointer; padding: .3em .2em; }
 
   /* ---- 비교 플랫폼 선택 ---- */
   .lu-colsel { position: relative; }
-  .lu-colsel > summary { list-style: none; cursor: pointer; font: inherit; font-weight: 600; font-size: .88em; min-height: 46px; display: inline-flex; align-items: center; padding: 0 1em; border-radius: var(--r); border: 1px solid var(--lu-line); background: var(--lu-bg); color: var(--lu-ink); }
+  .lu-colsel > summary { list-style: none; cursor: pointer; font: inherit; font-weight: 800; font-size: .88em; min-height: 46px; display: inline-flex; align-items: center; padding: 0 1em; border-radius: 12px; border: 1.5px solid var(--lu-line); background: var(--lu-bg); color: var(--lu-ink); }
   .lu-colsel > summary::-webkit-details-marker { display: none; }
   .lu-colsel[open] > summary { border-color: var(--lu-accent); }
-  .lu-colsel-pop { position: absolute; z-index: 5; top: calc(100% + .4em); left: 0; width: min(26em, 90vw); max-height: 60vh; overflow: auto; background: var(--lu-card); border: 1px solid var(--lu-line); border-radius: var(--r); box-shadow: 0 16px 40px rgba(0,0,0,.18); padding: .7em; }
+  .lu-colsel-pop { position: absolute; z-index: 5; top: calc(100% + .4em); left: 0; width: min(26em, 90vw); max-height: 60vh; overflow: auto; background: var(--lu-card); border: 1.5px solid var(--lu-line); border-radius: 14px; box-shadow: 0 16px 40px rgba(0,0,0,.18); padding: .7em; }
   .lu-colsel-pop label { display: flex; align-items: center; gap: .6em; padding: .5em .4em; border-radius: 8px; font-size: .92em; cursor: pointer; }
   .lu-colsel-pop label:hover { background: color-mix(in srgb, var(--lu-ink) 5%, transparent); }
-  .lu-colsel-pop .all { font-weight: 600; border-bottom: 1px dashed var(--lu-line); margin-bottom: .3em; padding-bottom: .6em; }
-  .lu-mine-btn { font: inherit; font-weight: 600; font-size: .88em; min-height: 46px; padding: 0 1.1em; border-radius: var(--r); border: 1px solid var(--lu-line); background: var(--lu-bg); color: var(--lu-ink); cursor: pointer; }
+  .lu-colsel-pop .all { font-weight: 800; border-bottom: 1px dashed var(--lu-line); margin-bottom: .3em; padding-bottom: .6em; }
+  .lu-mine-btn { font: inherit; font-weight: 800; font-size: .88em; min-height: 46px; padding: 0 1.1em; border-radius: 12px; border: 1.5px solid var(--lu-line); background: var(--lu-bg); color: var(--lu-ink); cursor: pointer; }
   .lu-mine-btn[aria-pressed="true"] { border-color: var(--lu-accent); background: color-mix(in srgb, var(--lu-accent) 14%, var(--lu-bg)); color: var(--lu-accent); }
-  .lu-dens { display: inline-flex; gap: 2px; padding: 2px; border-radius: var(--r); background: color-mix(in srgb, var(--lu-ink) 6%, var(--lu-card)); }
+  .lu-dens { display: inline-flex; gap: 2px; padding: 2px; border-radius: 10px; background: color-mix(in srgb, var(--lu-ink) 6%, var(--lu-card)); }
   .lu-dens button { font: inherit; font-size: .82em; font-weight: 700; min-height: 38px; padding: 0 .8em; border-radius: 8px; border: 0; background: transparent; color: var(--lu-muted); cursor: pointer; }
   .lu-dens button[aria-pressed="true"] { background: var(--lu-card); color: var(--lu-ink); }
 
@@ -233,31 +237,31 @@
   .lu-panel { position: fixed; top: 0; right: 0; height: 100vh; width: min(26em, 100vw); background: var(--lu-card); color: var(--lu-ink); border-left: 1px solid var(--lu-line); box-shadow: -18px 0 40px rgba(0,0,0,.18); z-index: 60; transform: translateX(100%); transition: transform .2s ease; display: flex; flex-direction: column; }
   .lu-panel.open { transform: translateX(0); }
   .lu-panel-h { display: flex; align-items: flex-start; justify-content: space-between; gap: .8em; padding: 1.1em 1.2em .8em; border-bottom: 1px solid var(--lu-line); }
-  .lu-panel-h h3 { margin: 0; font-size: 1.15em; font-weight: 600; }
+  .lu-panel-h h3 { margin: 0; font-size: 1.15em; font-weight: 800; }
   .lu-panel-h p { margin: .2em 0 0; font-size: .85em; color: var(--lu-muted); }
-  .lu-panel-x { font: inherit; min-width: 36px; min-height: 36px; border-radius: var(--r); border: 1px solid var(--lu-line); background: var(--lu-bg); color: var(--lu-ink); cursor: pointer; flex: none; }
+  .lu-panel-x { font: inherit; min-width: 36px; min-height: 36px; border-radius: 10px; border: 1.5px solid var(--lu-line); background: var(--lu-bg); color: var(--lu-ink); cursor: pointer; flex: none; }
   .lu-panel-b { padding: 1em 1.2em 1.6em; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 1.1em; }
   .lu-pf { display: flex; flex-direction: column; gap: .25em; }
-  .lu-pf > span { font-size: .76em; font-weight: 600; color: var(--lu-muted); letter-spacing: .02em; }
+  .lu-pf > span { font-size: .76em; font-weight: 800; color: var(--lu-muted); letter-spacing: .02em; }
   .lu-pf > div, .lu-pf > a { font-size: .97em; font-weight: 700; word-break: break-word; }
   .lu-pf > a { color: var(--lu-accent); text-decoration: underline; }
-  .lu-pbig { font-size: 1.9em; font-weight: 600; font-variant-numeric: tabular-nums; }
-  .lu-pbadge { display: inline-flex; align-items: center; gap: .4em; font-size: .85em; font-weight: 600; padding: .3em .7em; border-radius: 999px; }
+  .lu-pbig { font-size: 1.9em; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .lu-pbadge { display: inline-flex; align-items: center; gap: .4em; font-size: .85em; font-weight: 800; padding: .3em .7em; border-radius: 999px; }
   .lu-pbadge.vp { background: color-mix(in srgb, #15803d 15%, transparent); color: #15803d; }
   .lu-pbadge.vc { background: color-mix(in srgb, var(--warn, #a16207) 18%, transparent); color: var(--warn, #a16207); }
   .lu-pbadge.va { background: color-mix(in srgb, var(--lu-muted) 18%, transparent); color: var(--lu-muted); }
   .lu-pbadge.ef, .lu-pbadge.ff { background: color-mix(in srgb, var(--bad, #c2410c) 15%, transparent); color: var(--bad, #c2410c); }
   .lu-pbadge.un { background: color-mix(in srgb, var(--lu-ink) 10%, transparent); color: var(--lu-muted); }
-  .lu-pconf { border: 1px dashed var(--warn, #a16207); border-radius: var(--r); padding: .7em .8em; background: color-mix(in srgb, var(--warn, #a16207) 8%, transparent); font-size: .9em; }
+  .lu-pconf { border: 1.5px dashed var(--warn, #a16207); border-radius: 10px; padding: .7em .8em; background: color-mix(in srgb, var(--warn, #a16207) 8%, transparent); font-size: .9em; }
   @media (max-width: 480px) { .lu-panel { width: 100vw; } }
 
   /* ---- 모바일 카드형 비교(≤480px) ---- */
   .lu-cards { display: flex; flex-direction: column; gap: .6em; }
-  .lu-cardrow { background: var(--lu-card); border: 1px solid var(--lu-line); border-radius: var(--r); padding: .9em 1em; box-shadow: inset 4px 0 0 var(--gc); }
-  .lu-cardrow h5 { margin: 0 0 .5em; font-size: 1em; font-weight: 600; display: flex; align-items: center; justify-content: space-between; gap: .5em; }
+  .lu-cardrow { background: var(--lu-card); border: 1px solid var(--lu-line); border-radius: 14px; padding: .9em 1em; box-shadow: inset 4px 0 0 var(--gc); }
+  .lu-cardrow h5 { margin: 0 0 .5em; font-size: 1em; font-weight: 800; display: flex; align-items: center; justify-content: space-between; gap: .5em; }
   .lu-cardrow h5 small { font-weight: 600; color: var(--lu-muted); font-size: .78em; }
   .lu-cardgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(8em, 1fr)); gap: .5em; }
-  .lu-cardcell { border-radius: var(--r); background: color-mix(in srgb, var(--lu-ink) 4%, var(--lu-card)); padding: .5em .6em; min-height: 44px; display: flex; flex-direction: column; justify-content: center; gap: .1em; cursor: pointer; border: 0; text-align: left; font: inherit; }
+  .lu-cardcell { border-radius: 10px; background: color-mix(in srgb, var(--lu-ink) 4%, var(--lu-card)); padding: .5em .6em; min-height: 44px; display: flex; flex-direction: column; justify-content: center; gap: .1em; cursor: pointer; border: 0; text-align: left; font: inherit; }
   .lu-cardcell b { font-size: 1.1em; font-variant-numeric: tabular-nums; }
   .lu-cardcell small { color: var(--lu-muted); font-size: .72em; }
   `;
@@ -601,7 +605,7 @@
     const det = el('details', 'lu-colsel'); det.open = Boolean(state.colOpen);
     det.addEventListener('toggle', () => { state.colOpen = det.open; });
     const shown = state.allCols ? G.length : Math.min(G.length, (state.cols || []).length || 0);
-    const sum = el('summary', '', `비교 사업자 (${state.allCols ? G.length : shown}/${G.length})`);
+    const sum = el('summary', '', `비교 플랫폼 선택 (${state.allCols ? G.length : shown}/${G.length})`);
     det.append(sum);
     const pop = el('div', 'lu-colsel-pop');
     const allLab = el('label', 'all'); const allCb = el('input'); allCb.type = 'checkbox'; allCb.checked = Boolean(state.allCols);
@@ -626,12 +630,13 @@
   function chipsBar(state, rerender, cols, G) {
     const wrap = el('div', 'lu-chips');
     const items = [];
+    if (state.q) items.push(['검색 "' + state.q + '"', () => { state.q = ''; }]);
     if (state.pg) items.push(['사업자 ' + state.pg, () => { state.pg = ''; state.cols = null; }]);
     if (state.k) items.push(['케이블 ' + state.k, () => { state.k = ''; state.cols = null; }]);
     if (state.g) items.push(['장르 ' + state.g, () => { state.g = ''; }]);
     if (state.pf) items.push([state.pf === 'known' ? '상품 단계 확인됨만' : '상품 미확인만', () => { state.pf = ''; }]);
     if (state.vf) items.push(['검증상태 ' + (STATUS_META[state.vf] || {}).label, () => { state.vf = ''; }]);
-    
+    if (!state.allCols && cols && G && cols.length < G.length) items.push(['비교 ' + cols.length + '개 열', () => { state.allCols = true; }]);
     if (!items.length) return null;
     items.forEach(([label, clear]) => {
       const c = el('span', 'lu-chip'); c.append(document.createTextNode(label));
@@ -675,17 +680,24 @@
     // 선택 범위 / 전체 등록 — 분모를 명확히 표시
     const topbar = el('div', 'lu-top');
     topbar.append(el('div', 'scope', ''));
-    const exportBtn = el('button', 'lu-export', '엑셀용 CSV 받기'); exportBtn.type = 'button';
+    const exportBtn = el('button', 'lu-export', '⬇ CSV 내보내기'); exportBtn.type = 'button';
     topbar.append(exportBtn);
     box.append(topbar);
 
     const bar = el('div', 'lu-card lu-bar');
+    const fold = el('div', 'lu-fold'); const sumTxt = [state.pg || '전체 사업자', state.k ? '케이블 ' + state.k : '', state.g || '전체 장르', state.q ? '"' + state.q + '"' : ''].filter(Boolean).join(' · ');
+    const fb = el('button', '', state.fold ? '필터 펼치기 ▾' : '필터 접기 ▴'); fb.type = 'button'; fb.addEventListener('click', () => { state.fold = !state.fold; rerender(); });
+    fold.append(el('b', '', '보기 조건: ' + sumTxt), fb); bar.append(fold);
+    if (state.fold) { box.append(bar); }
 
-    // 도구막대 1행 — 채널 검색 · 장르 · 정렬 · 비교 열 · 상세 조건(항상 보임)
+    // 도구막대 1행 — 채널 검색 · 우리 채널 · 비교 플랫폼 선택
     const r1 = el('div', 'lu-row');
     const inp = el('input', 'lu-in'); inp.type = 'search'; inp.placeholder = '채널 이름·별칭 검색 (예: 투니버스, tvN, OCN)'; inp.value = state.q; inp.setAttribute('aria-label', '채널 이름 또는 별칭 검색');
     inp.addEventListener('input', () => { clearTimeout(state.t); state.t = setTimeout(() => { state.q = inp.value.trim(); updateBody(); }, 150); });
     r1.append(inp);
+    const mineBtn = el('button', 'lu-mine-btn', MINE() ? '우리 채널 보임' : '우리 채널 보기'); mineBtn.type = 'button'; mineBtn.setAttribute('aria-pressed', String(MINE()));
+    mineBtn.addEventListener('click', () => { document.body.classList.toggle('mine'); try { window.dispatchEvent(new Event('pn-mine-change')); } catch (e) {} rerender(); });
+    r1.append(mineBtn);
     r1.append(colSelector(D, cols0, state, rerender));
     const sort = el('select', 'lu-in'); sort.setAttribute('aria-label', '정렬');
     bar.append(r1);
@@ -732,14 +744,12 @@
     sort.value = state.s; sort.addEventListener('change', () => { state.s = sort.value; rerender(); });
     r1.append(sort);
 
+    const gb = el('div', 'lu-g');
     const counts = {}; D.chans.forEach((c) => { if (cols.some(({ i }) => c.c[i])) counts[c.g] = (counts[c.g] || 0) + 1; });
-    const gSel = el('select', 'lu-in'); gSel.setAttribute('aria-label', '장르');
-    gSel.append(new Option('전체 장르', '')); GORDER.forEach((g) => { if (counts[g]) gSel.append(new Option(g + ' (' + counts[g] + ')', g)); });
-    gSel.value = state.g; gSel.addEventListener('change', () => { state.g = gSel.value; rerender(); });
-    r1.insertBefore(gSel, r1.children[1]);
-    const fb = el('button', 'lu-in', state.fold ? '상세 조건' : '상세 조건 닫기'); fb.type = 'button'; fb.setAttribute('aria-expanded', String(!state.fold)); fb.addEventListener('click', () => { state.fold = !state.fold; rerender(); });
-    r1.append(fb); if (state.fold) r2.remove();
-    box.prepend(bar);
+    const mk = (g, l, n) => { const b = el('button'); b.type = 'button'; b.style.setProperty('--gc', GC[g] || '#334155'); b.setAttribute('aria-pressed', String(state.g === g)); b.append(l); if (n != null) b.append(el('small', '', n)); b.addEventListener('click', () => { state.g = state.g === g ? '' : g; rerender(); }); gb.append(b); };
+    mk('', '전체 장르', Object.values(counts).reduce((a, b) => a + b, 0));
+    GORDER.forEach((g) => { if (counts[g]) mk(g, g, counts[g]); });
+    bar.append(gb); if (state.fold) [...bar.children].slice(1).forEach((n) => n.remove()); else box.append(bar);
 
     const bodyBox = el('div');
     const isMobile = window.matchMedia && window.matchMedia('(max-width: 480px)').matches;
@@ -781,9 +791,7 @@
         return;
       }
 
-      if (isMobile) { bodyBox.append(mobileCards(D, cols, rows.slice(0, state.lim), Boolean(state.q)));
-        if (rows.length > state.lim) { const mb = el('button', 'lu-more', `더 보기 (${rows.length - state.lim}개 남음)`); mb.type = 'button'; mb.addEventListener('click', () => { state.lim += 60; updateBody(); }); bodyBox.append(mb); }
-        return; }
+      if (isMobile) { bodyBox.append(mobileCards(D, cols, rows)); return; }
 
       const card = el('div', 'lu-card lu-wrap'); const t = el('table', 'lu-t' + (state.dense ? ' dense' : ''));
       const hr = el('tr'); hr.append(el('th', 'ch', '채널'));
@@ -815,7 +823,7 @@
         tb.append(tr);
       });
       t.append(tb); card.append(t); bodyBox.append(card);
-      if (rows.length > state.lim) { const more = el('button', 'lu-more', `더 보기 (${rows.length - state.lim}개 더)`); more.type = 'button'; more.addEventListener('click', () => { state.lim += 60; updateBody(); }); bodyBox.append(more); }
+      if (rows.length > state.lim) { const more = el('button', 'lu-more', `더 보기 (${rows.length - state.lim}개 더)`); more.type = 'button'; more.addEventListener('click', () => { state.lim += 150; updateBody(); }); bodyBox.append(more); }
       const leg = el('div', 'lu-leg'); leg.append(el('span', '', '숫자 = 채널번호 · 셀을 클릭하면 근거 패널이 열립니다 · 번호 위에 마우스를 올리면 제공 상품이 보입니다'));
       [['#2563eb', '2단계 상품부터'], ['#7c3aed', '3단계 상품부터'], ['#db2777', '4단계 이상'], ['#64748b', '숫자 아래 작은 글씨 = 그 상품부터 시청 가능']].forEach(([cl, l]) => { const s = el('i', '', '■ ' + l); s.style.color = cl; leg.append(s); });
       leg.append(el('span', '', '✓ 확인완료 · ⚠ 자료 충돌 · ! 인식 필요 · × 수집 실패 · ? 상품 미확인'));
@@ -829,14 +837,14 @@
     return box;
   }
 
-  function mobileCards(D, cols, rows, showAll) {
+  function mobileCards(D, cols, rows) {
     const box = el('div', 'lu-cards');
     rows.forEach((c) => {
       const row2 = el('div', 'lu-cardrow'); row2.style.setProperty('--gc', GC[c.g] || '#94a3b8');
       const h = el('h5'); h.append(c.n, el('small', '', c.g)); row2.append(h);
-      const grid = el('div', 'lu-cardgrid'); let miss = 0;
+      const grid = el('div', 'lu-cardgrid');
       cols.forEach(({ g, i }) => {
-        const p = D.plats[i]; const v = c.c[i]; if (!v && !showAll) { miss++; return; } const r = evRecord(D, i, c, v); const meta = STATUS_META[r.status] || STATUS_META.unknown;
+        const p = D.plats[i]; const v = c.c[i]; const r = evRecord(D, i, c, v); const meta = STATUS_META[r.status] || STATUS_META.unknown;
         const cell = el('button', 'lu-cardcell'); cell.type = 'button';
         cell.setAttribute('aria-label', c.n + ' · ' + g.op + ' ' + tlabel(g.p) + ' · ' + (v ? v[0] + '번' : meta.label) + ' · 근거 보기');
         cell.append(el('b', '', v ? v[0] : (meta.short || '미확인')));
@@ -844,9 +852,7 @@
         cell.addEventListener('click', () => openCellPanel(D, i, c, v, cell));
         grid.append(cell);
       });
-      row2.append(grid); if (miss) row2.append(el('small', 'lu-hid', '번호 미확인 ' + miss + '곳'));
-      h.style.cursor = 'pointer'; h.addEventListener('click', () => openChannelDetail(D, c));
-      box.append(row2);
+      row2.append(grid); box.append(row2);
     });
     return box;
   }
@@ -986,13 +992,13 @@
     const g = G[state.pgk || 0];
     if (g.idx.length > 1) { const rs = el('select', 'lu-in'); g.idx.forEach((i) => rs.append(new Option(D.plats[i].region, D.plats[i].region))); rs.value = D.plats[pick(D, g, state)].region; rs.addEventListener('change', () => { state.reg[g.op] = rs.value; rerender(); }); r.append(rs); }
     bar.append(r);
-    const tg = el('div', 'lu-seg'); [[0, '번호순'], [1, '장르별로 묶기']].forEach(([k, l]) => { const b = el('button', '', l); b.type = 'button'; b.setAttribute('aria-pressed', String(state.grp === k)); b.addEventListener('click', () => { state.grp = k; rerender(); }); tg.append(b); }); bar.append(tg);
+    const tg = el('div', 'lu-seg'); [[0, '번호순'], [1, '장르별로 묶기']].forEach(([k, l]) => { const b = el('button', '', l); b.type = 'button'; b.setAttribute('aria-pressed', String(state.pg === k)); b.addEventListener('click', () => { state.pg = k; rerender(); }); tg.append(b); }); bar.append(tg);
     box.append(bar);
     const pi = pick(D, g, state), p = D.plats[pi];
     const info = el('div', 'lu-card lu-info'); info.append(tbadge(p), el('b', '', p.op)); if (p.region) info.append(el('span', 'rb', p.region)); info.append(el('span', '', '자료: ' + p.src), el('span', '', '기준: ' + p.basis), el('span', '', '확인일: ' + p.date)); box.append(info);
     const list = D.chans.filter((c) => c.c[pi]).map((c) => ({ c, v: c.c[pi] })).sort((a, b) => numv(a.v) - numv(b.v));
     box.append(el('p', 'lu-note', `편성 채널 ${list.length}개`));
-    const groups = state.grp ? GORDER.filter((x) => list.some((y) => y.c.g === x)) : [null];
+    const groups = state.pg ? GORDER.filter((x) => list.some((y) => y.c.g === x)) : [null];
     groups.forEach((gg) => {
       const items = list.filter((x) => !gg || x.c.g === gg);
       if (gg) { const h = el('h4', 'lu-sub', gg + ' · ' + items.length); h.style.setProperty('--gc', GC[gg]); box.append(h); }
@@ -1005,9 +1011,7 @@
 
   window.renderLineup = function (root, D) {
     addStyle();
-    const state = root.__lu || (root.__lu = { v: 'mx', q: '', k: '', s: 'g', g: '', lim: window.innerWidth <= 480 ? 30 : 60, pg: '', grp: 0, pgk: 0, reg: {}, rc: '', cols: null, allCols: false, pf: '', vf: '', dense: false, fold: true });
-    // 홈의 '채널번호 찾기'에서 넘어온 검색어
-    if (root.__q != null) { Object.assign(state, { v: 'mx', q: root.__q, g: '', pg: '', k: '', pf: '', vf: '', cols: null }); root.__q = null; }
+    const state = root.__lu || (root.__lu = { v: 'mx', q: '', k: '', s: 'g', g: '', lim: 150, pg: 0, pgk: 0, reg: {}, rc: '', cols: null, allCols: false, pf: '', vf: '', dense: false });
     const rerender = () => window.renderLineup(root, D);
     const wrap = el('div', 'lu');
     if (MINE()) wrap.append(meCards(D));
