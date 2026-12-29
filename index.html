@@ -548,6 +548,28 @@
     letter-spacing: -.02em;
   }
   .tile .num small { font-family: "Pretendard", sans-serif; letter-spacing: 0; }
+
+  /* ── v8 · 목록 한 줄 표기 ── */
+  @media (min-width: 721px) { #app .tile { flex-direction: row; align-items: center; justify-content: space-between; min-height: 0; padding: .6em 1.1em; } .tile .num { margin: 0; font-size: 1.5em; } }
+  .ln { border-bottom: 1px solid var(--line); } .ln:last-child { border-bottom: 0; }
+  .ln > summary { display: grid; grid-template-columns: 9.5em minmax(0, 1fr) 5.4em 1em; gap: 0 1em; align-items: center; min-height: 48px; padding: .3em 0; cursor: pointer; list-style: none; }
+  .ln.wt > summary { grid-template-columns: 9.2em 9em minmax(0, 1fr) 5.4em 1em; } .ln.wt.np > summary { grid-template-columns: 9.2em minmax(0, 1fr) 5.4em 1em; }
+  .ln > summary::-webkit-details-marker { display: none; }
+  .ln > summary::after { content: ''; width: .45em; height: .45em; border: solid var(--ink2); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg) translate(-2px, -2px); justify-self: center; }
+  .ln[open] > summary::after { transform: rotate(225deg) translate(-2px, -2px); }
+  .ln > summary:hover .ln-t { text-decoration: underline; text-underline-offset: 4px; }
+  .ln .badge { justify-self: start; font-size: .84em; }
+  .ln-p, .ln-t, .ln-d { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ln-p { color: var(--ink2); font-weight: 600; font-size: .93em; } .ln-t { font-weight: 700; } .ln-d { color: var(--ink2); font-size: .9em; text-align: right; }
+  .ln[open] > summary .ln-t { white-space: normal; }
+  .ln-b { display: flex; flex-direction: column; gap: .5em; padding: .1em 0 1.1em; }
+  .ln-b .go { margin-top: 0; }
+  @media (max-width: 720px) {
+    .ln > summary, .ln.wt > summary, .ln.wt.np > summary { display: flex; flex-wrap: wrap; gap: .1em .6em; padding: .6em 1.4em .6em 0; position: relative; }
+    .ln > summary::after { position: absolute; right: .2em; top: 50%; margin-top: -.3em; }
+    .ln .badge { border: 0; padding: 0; font-size: .8em; color: var(--ink2); }
+    .ln-p { font-size: .82em; } .ln-d { font-size: .82em; margin-left: auto; } .ln-t { order: 5; flex: 1 0 100%; width: 100%; font-size: .97em; }
+  }
 </style>
 </head>
 <body>
@@ -607,7 +629,7 @@
 
   <section class="pane" id="recent">
     <div class="tiles" id="tiles"></div>
-    <section class="sec"><div><h2>주목할 공지</h2><span class="muted">수신료·채널평가·채널개편·채널 종료 중 최신</span></div><div class="hl" id="hl"></div></section>
+    <section class="sec"><div><h2>주목할 공지</h2><span class="muted">수신료·채널평가·채널개편·채널 종료 중 최신</span></div><div class="block" id="hl"></div></section>
     <section class="sec"><div><h2>협회 공지</h2><span class="muted">협회별 최신 공지 · 올라오는 간격이 길어 기간 제한 없이 모읍니다</span></div><div class="sec" id="assoc"></div></section>
     <section class="search">
       <div class="sbar">
@@ -622,12 +644,12 @@
       <div class="block off" id="results"><div class="block-h"><h2>검색 결과</h2><span class="muted"><span id="hits"></span>건 · 전체 기간 · 최신순</span></div><div id="resList"></div></div>
     </section>
     <section class="sec"><div><h2>주제별 공지</h2><span class="muted" id="empties"></span></div><div id="topics" class="sec"></div>
-      <p class="muted" style="margin:0">요약과 체크포인트는 공지 제목·목록·본문을 바탕으로 정리했습니다. 세부 수치와 기한은 제목을 눌러 원문에서 확인하세요.</p></section>
+      <p class="muted" style="margin:0">요약과 체크포인트는 공지 제목·목록·본문을 바탕으로 정리했습니다. 세부 수치와 기한은 원문에서 확인하세요.</p></section>
   </section>
 
   <section class="pane off" id="monthly"><section class="sec"><div><h2>월간 핵심 포인트</h2><span class="muted">달마다 영업에 중요한 포인트를 쌓아 둡니다</span></div><div class="sec" id="months"></div></section></section>
   <section class="pane off" id="sitesTab"><section class="sec"><div><h2>모니터링 대상 사이트</h2><span class="muted">건수는 최근 1달 공지 수입니다</span></div><div class="sec" id="sites"></div></section></section>
-  <section class="pane off" id="newsTab"><section class="sec"><div><h2>업계 언론보도</h2><span class="muted">유료방송 업계 기사를 분야별로 요약했습니다. 제목을 누르면 원문 기사가 열립니다.</span></div>
+  <section class="pane off" id="newsTab"><section class="sec"><div><h2>업계 언론보도</h2><span class="muted">유료방송 업계 기사를 분야별로 요약했습니다. 줄을 누르면 요약과 원문 버튼이 펼쳐집니다.</span></div>
     <div class="chips" id="cats"></div><div class="block"><div id="newsList"></div></div>
     <p class="muted" style="margin:0">요약은 기사 내용을 짧게 다시 정리한 것입니다. 정확한 내용은 원문 기사에서 확인하세요.</p></section></section>
 
@@ -755,25 +777,23 @@
   $('logout').addEventListener('click', () => { store.del(); location.reload(); });
   const saved = store.get(); if (saved) unlock(saved, true);
 
+  // 한 줄에 들어가도록 긴 기관명은 줄여 쓴다(마우스를 올리면 전체 이름)
+  const SHORT = { '한국케이블TV방송협회': '케이블TV협회', '방송미디어통신위원회(방미통위)': '방미통위', '방미통위(KMCC)': '방미통위' };
+  // 한 줄 표기: 주제 · 출처 · 제목 · 날짜만 보이고, 누르면 그 자리에서 요약·영업 포인트·버튼이 펼쳐진다
   function item(r, topicCell, fields) {
-    const d = el('div', 'item' + (topicCell ? ' wt' : ''));
-    if (topicCell) { const c = el('div', 'c-topic'); c.append(topicCell); d.append(c); }
-    const p = el('div', 'c-plat'); if (fields.group) p.append(el('span', 'grp', fields.group)); p.append(fields.plat);
-    const t = el('div', 'c-title', r.title);
+    const d = el('details', 'ln' + (topicCell ? ' wt' : '') + (fields.noPlat ? ' np' : ''));
+    const s = el('summary');
+    if (topicCell) s.append(topicCell);
+    if (!fields.noPlat) { const p = el('span', 'ln-p', SHORT[fields.plat] || fields.plat); p.title = fields.plat; s.append(p); }
+    const t = el('span', 'ln-t', r.title); t.title = r.title;
+    s.append(t, el('span', 'ln-d', fmt(r.date)));
+    const body = el('div', 'ln-b');
+    if (fields.sum) body.append(el('div', 'c-sum', fields.sum));
+    if (fields.chk) body.append(el('div', 'c-chk', fields.chk));
     const act = el('div', 'c-act');
-    // 모든 공지는 제목을 누르면 표로 정리한 팝업이 열린다(본문 판독 정리가 있으면 표가 더 붙는다)
-    if (fields.kind === 'notice') {
-      t.classList.add('c-openable');
-      t.tabIndex = 0; t.setAttribute('role', 'button');
-      t.title = '표로 정리해 보기';
-      const open = () => openNotice(r);
-      t.addEventListener('click', open);
-      t.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
-      const b = el('button', 'go detail', r.detail ? '📋 내용 정리 보기' : '📋 표로 보기'); b.type = 'button'; b.addEventListener('click', open);
-      act.append(b);
-    }
-    act.append(goBtn(r.url, fields.kind));
-    d.append(p, el('div', 'c-date', fmt(r.date)), t, el('div', 'c-sum', fields.sum), el('div', 'c-chk', fields.chk), act);
+    if (fields.kind === 'notice') { const b = el('button', 'go detail', r.detail ? '📋 내용 정리 보기' : '📋 표로 보기'); b.type = 'button'; b.addEventListener('click', () => openNotice(r)); act.append(b); }
+    act.append(goBtn(r.url, fields.kind)); body.append(act);
+    d.append(s, body);
     return d;
   }
 
@@ -839,7 +859,7 @@
     if (isList) a.title = '이 사이트는 공지마다 주소가 따로 없어 목록 화면으로 연결됩니다. 목록에서 같은 제목을 눌러 주세요.';
     return a;
   }
-  const nItem = (r, wt) => item(r, wt ? badge(r.topic, tcol(r.topic)) : null, { group: r.group, plat: r.platform, sum: r.summary, chk: r.check, kind: 'notice' });
+  const nItem = (r, wt, noPlat) => item(r, wt ? badge(r.topic, tcol(r.topic)) : null, { noPlat, group: r.group, plat: r.platform, sum: r.summary, chk: r.check, kind: 'notice' });
 
 
   window.__asof = () => {
@@ -882,17 +902,7 @@
       return b;
     }));
 
-    $('hl').replaceChildren(...recent.filter((r) => KEY.includes(r.topic)).sort(byDate).slice(0, 4).map((r) => {
-      const c = el('article', 'hcard'); c.style.borderTopColor = tcol(r.topic);
-      const m = el('div', 'meta'); m.append(badge(r.topic, tcol(r.topic)), r.platform + ' · ' + fmt(r.date));
-      const t = el('div', 'htitle', r.title);
-      t.classList.add('c-openable'); t.tabIndex = 0; t.setAttribute('role', 'button'); t.addEventListener('click', () => openNotice(r));
-      t.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openNotice(r); } });
-      const ob = el('button', 'go detail', r.detail ? '📋 내용 정리 보기' : '📋 표로 보기'); ob.type = 'button'; ob.addEventListener('click', () => openNotice(r));
-      const ac = el('div', 'c-act'); ac.append(ob, goBtn(r.url, 'notice'));
-      c.append(m, t, el('div', 'muted', r.summary), el('div', 'chk', r.check), ac);
-      return c;
-    }));
+    $('hl').replaceChildren(...recent.filter((r) => KEY.includes(r.topic)).sort(byDate).slice(0, 8).map((r) => nItem(r, true)));
 
     // 협회는 공지가 드물게 올라와(KCTA는 몇 달에 한 번) '최근 1달' 창에 거의 걸리지 않는다.
     // 그래서 기간과 무관하게 협회별 최신 몇 건을 따로 모아 보여준다.
@@ -907,7 +917,7 @@
         h.append(el('h2', '', nm), el('span', 'muted', rows.length ? '최신 ' + rows.length + '건 · ' + fmt(rows[0].date) + ' 기준' : '수집된 공지 없음'));
         if (site) h.append(link(site.url, '게시판 열기'));
         b.append(h);
-        b.append(...(rows.length ? rows.map((r) => nItem(r, true)) : [el('p', 'muted', '아직 수집된 공지가 없습니다.')]));
+        b.append(...(rows.length ? rows.map((r) => nItem(r, true, true)) : [el('p', 'muted', '아직 수집된 공지가 없습니다.')]));
         return b;
       }));
     })();
@@ -955,7 +965,10 @@
     let cat = '';
     const drawNews = () => {
       const rows = D.news.filter((r) => !cat || r.category === cat).sort(byDate);
-      $('newsList').replaceChildren(...(rows.length ? rows.map((r) => item(r, badge(r.category, ccol(r.category)), { plat: r.outlet, sum: r.summary, chk: r.point, kind: 'news' })) : [el('p', 'empty', '이 분야의 최근 기사가 아직 없습니다.')]));
+      const one = (r) => item(r, badge(r.category, ccol(r.category)), { plat: r.outlet, sum: r.summary, chk: r.point, kind: 'news' });
+      const SHOW = 30; // 처음에는 최근 30건만, 나머지는 눌러서 편다
+      $('newsList').replaceChildren(...(rows.length ? rows.slice(0, SHOW).map(one) : [el('p', 'empty', '이 분야의 최근 기사가 아직 없습니다.')]));
+      if (rows.length > SHOW) { const det = el('details', 'more'); det.append(el('summary', '', '나머지 ' + (rows.length - SHOW) + '건 더 보기')); det.append(...rows.slice(SHOW).map(one)); $('newsList').append(det); }
       document.querySelectorAll('#cats .chip').forEach((c) => c.setAttribute('aria-pressed', String((c.dataset.cat || '') === cat)));
     };
     $('cats').replaceChildren(...['', ...CATS].map((c) => { const b = el('button', 'chip', (c || '전체') + ' '); b.dataset.cat = c; b.append(el('b', '', String(D.news.filter((r) => !c || r.category === c).length))); b.addEventListener('click', () => { cat = c; drawNews(); }); return b; }));
