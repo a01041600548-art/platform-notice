@@ -307,6 +307,16 @@
   #app .lu-g1 tr.me td { background: color-mix(in srgb, #b08d57 14%, var(--lu-card)) !important; }
   #app .lu-leg { border-top: 0; padding-top: 0; margin: 0; }
   #app .lu-g1 th .opn { display: block; width: 100%; padding: 0; border: 0; background: none; font: inherit; color: inherit; white-space: nowrap; letter-spacing: -.03em; cursor: pointer; } #app .lu-g1 th .opn:hover { text-decoration: underline; text-underline-offset: 3px; }
+  /* 변경 이력 */
+  .lu-plan { font-size: .62em; font-weight: 800; color: #b45309; margin-left: .25em; line-height: 1; } .lu-pconf.plan { background: color-mix(in srgb, #2563eb 9%, transparent); color: inherit; border-color: transparent; }
+  .lu-hr { display: grid; grid-template-columns: 5.6em minmax(8em, 13em) minmax(8em, 12em) minmax(0, 1fr) auto; gap: .1em .8em; align-items: baseline; padding: .45em .2em; border-top: 1px solid var(--lu-line); }
+  .lu-hr .k { font-size: .82em; font-weight: 800; color: var(--lu-muted); } .lu-hr .k-add { color: #15803d; } .lu-hr .k-end { color: #b91c1c; } .lu-hr .k-move { color: #2563eb; }
+  .lu-hr .n { font: inherit; font-weight: 700; padding: 0; border: 0; background: none; color: inherit; text-align: left; } .lu-hr button.n { cursor: pointer; } .lu-hr button.n:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .lu-hr .m { font-weight: 800; font-variant-numeric: tabular-nums; } .lu-hr em { font-style: normal; font-size: .82em; color: #b45309; } .lu-hr .w { color: var(--lu-muted); font-size: .92em; }
+  .lu-hr .s { font-size: .84em; color: var(--lu-muted); max-width: 13em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .lu-hr .s a { color: inherit; text-underline-offset: 3px; } .lu-hr small { grid-column: 2 / -1; color: var(--lu-muted); font-size: .82em; }
+  .lu-hs { display: grid; grid-template-columns: 6.5em 9em minmax(0, 1fr) auto; gap: .8em; padding: .45em .2em; border-top: 1px solid var(--lu-line); } .lu-hs .c { font-weight: 800; } .lu-hs span:first-child { white-space: nowrap; }
+  .lu-hb { margin-top: 1em; } .lu-hb h4 { margin: 0 0 .3em; font-size: 1em; } .lu-hb time { font-size: .82em; font-weight: 700; color: var(--lu-muted); } .lu-hb .lu-hd { border-top: 1px solid var(--lu-line); padding: .4em 0; } .lu-hb .lu-hr { display: flex; flex-wrap: wrap; border: 0; padding: .1em 0; } .lu-hb .lu-hr small { flex: 1 0 100%; }
+  @media (max-width: 720px) { .lu-hr { grid-template-columns: 4.6em minmax(0, 1fr) auto; } .lu-hr .w { grid-column: 2 / 3; } .lu-hr .s { max-width: 7em; } .lu-hs { grid-template-columns: max-content minmax(0, 1fr) auto; } .lu-hs span:nth-child(3) { grid-column: 1 / 3; } }
   /* 플랫폼별 채널: 번호와 채널명이 위에서 아래로 */
   #app .lu-opsel { display: none; }
   #app .lu-ops { display: flex; flex-wrap: wrap; gap: .5em 1.4em; }
@@ -548,7 +558,7 @@
     dlg.showModal();
   }
 
-  function openChannelDetail(D, c) { showDialog(c.n, channelDetailBody(D, c)); }
+  function openChannelDetail(D, c) { const b = channelDetailBody(D, c); const hl = hist(D).filter((h) => h.ch === c.n); if (hl.length) b.append(histBlock(D, hl)); showDialog(c.n, b); }
 
   // ---- 근거 패널(셀 선택 시 오른쪽) ----
   let panelTrigger = null;
@@ -585,6 +595,7 @@
     const curBox = el('div'); curBox.append(el('span', 'lu-pbig', v ? v[0] + '번' : '미확인'));
     curBox.append(document.createTextNode(' ')); const bd = el('span', 'lu-pbadge ' + meta.cls); bd.append((meta.icon ? meta.icon + ' ' : '') + meta.label); curBox.append(bd);
     cur.append(curBox); body.append(cur);
+    const pl = planned(D, platIdx, c.n); if (pl) body.append(el('div', 'lu-pconf plan', planText(pl)));
     body.append(row('상품 조건', v ? tierText(p, v) : '편성되지 않음(또는 미확인)'));
     body.append(row('지역 조건', r.regionalCondition || (p.region ? p.region + ' 기준 대표값' : '지역 구분 없음 / 추가 확인 없음')));
     if (r.conflictWith) { const cf = el('div', 'lu-pconf'); cf.append('⚠ 충돌 값: ' + r.conflictWith); body.append(cf); }
@@ -594,6 +605,7 @@
     body.append(row('시행일 / 확인일', [r.effectiveDate ? '시행 ' + r.effectiveDate : null, r.verifiedAt ? '검수 ' + r.verifiedAt : (r.collectedAt ? '수집 ' + r.collectedAt : null)].filter(Boolean).join(' · ') || null));
     if (r.extractionMethod) body.append(row('추출 방식', r.extractionMethod));
     if (r.reviewNote) body.append(row('검수 메모', r.reviewNote));
+    const hl = hist(D).filter((h) => h.ch === c.n && h.state !== 'planned' && (h.plats || []).includes(platIdx)); if (hl.length) body.append(histBlock(D, hl.map((h) => Object.assign({}, h, { plats: [platIdx] }))));
     body.append(row('별칭', c.al || null));
     pn.append(body);
     ov.classList.add('open'); pn.classList.add('open');
@@ -881,6 +893,7 @@
           td.textContent = v ? v[0] : meta.short || '미확인';
           if (meta.icon && r.status !== 'verified_present') { const ic = el('sup', 'lu-ev ' + meta.cls, meta.icon); ic.title = meta.label + (r.reviewNote ? ' · ' + r.reviewNote : ''); td.append(ic); }
           if (v) td.title = p.op + ' ' + v[0] + '번 · ' + tierText(p, v) + ' · ' + meta.label;
+          const pl = planned(D, i, c.n); if (pl) { td.append(planMark(pl)); td.title = (td.title ? td.title + ' · ' : '') + planText(pl); }
           td.addEventListener('click', () => openCellPanel(D, i, c, v, td));
           td.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCellPanel(D, i, c, v, td); } });
           tr.append(td);
@@ -1033,6 +1046,72 @@
     return box;
   }
 
+  // ---- 변경 이력 ----
+  // D.history = [{date, checked, kind:move|add|end|tier|rename, type:change|fix, state:done|planned|withdrawn, plats:[idx], ch, from:[no,tier], to:[no,tier], src, url, note}]
+  const KIND = { move: '번호 이동', add: '신규', end: '종료', tier: '상품 변경', rename: '이름 변경' };
+  const hist = (D) => (Array.isArray(D.history) ? D.history : []);
+  const planned = (D, i, ch) => { // 시행 전 개편을 칸 단위로 찾는다
+    if (!D.__plan) { const m = new Map(); hist(D).forEach((h) => { if (h.state === 'planned') (h.plats || []).forEach((x) => m.set(x + '|' + h.ch, h)); }); Object.defineProperty(D, '__plan', { value: m }); }
+    return D.__plan.get(i + '|' + ch) || null;
+  };
+  const noOf = (v) => (v ? v[0] + '번' : '');
+  const moveText = (h) => {
+    if (h.kind === 'add') return '신규 ' + noOf(h.to); if (h.kind === 'end') return (noOf(h.from) + ' 종료').trim();
+    if (h.kind === 'tier') return noOf(h.to || h.from) + ' 상품 변경'; if (h.kind === 'rename') return noOf(h.to || h.from) + ' 이름 변경';
+    return (noOf(h.from) || '번호 미상') + ' → ' + (noOf(h.to) || '번호 미상'); };
+  const planText = (h) => (h.date ? h.date + ' ' : '') + '변경 예정: ' + moveText(h);
+  const planMark = (h) => { const m = el('sup', 'lu-plan', '예정'); m.title = planText(h); return m; };
+  function whereText(D, h) { // 사업자·상품별로 묶고, 구역이 많으면 개수로 줄인다
+    const m = new Map(); (h.plats || []).forEach((i) => { const p = D.plats[i]; if (!p) return; const k = shortOp(p.op) + (p.kind === '케이블' ? ' ' + tlabel(p) : ''); if (!m.has(k)) m.set(k, []); if (p.region) m.get(k).push(shortReg(p.region)); });
+    return [...m].map(([k, r]) => k + (r.length > 2 ? ' ' + r.length + '개 구역' : r.length ? ' ' + r.join('·') : '')).join(', ');
+  }
+  const safeUrl = (u) => (/^https?:\/\//.test(u || '') ? u : null);
+  function histRow(D, h, noName) {
+    const r = el('div', 'lu-hr'); r.append(el('span', 'k k-' + h.kind, KIND[h.kind] || h.kind));
+    if (!noName) { const c = D.chans.find((x) => x.n === h.ch); const n = el(c ? 'button' : 'b', 'n', h.ch); if (c) { n.type = 'button'; n.title = '누르면 전체 플랫폼 번호를 봅니다'; n.addEventListener('click', () => openChannelDetail(D, c)); } r.append(n); }
+    const mv = el('span', 'm', moveText(h)); if (h.state === 'withdrawn') mv.append(el('em', '', ' 철회됨')); r.append(mv);
+    const w = el('span', 'w', whereText(D, h)); w.title = (h.plats || []).map((i) => D.plats[i]).filter(Boolean).map((p) => p.op + ' ' + tlabel(p) + (p.region ? ' ' + p.region : '')).join(', '); r.append(w);
+    const s1 = el('span', 's'); const u = safeUrl(h.url);
+    if (u) { const a = el('a', '', '근거 ↗'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.title = h.src || ''; s1.append(a); } else if (h.src) { s1.append('근거: ' + h.src); s1.title = h.src; }
+    r.append(s1);
+    const notes = [];
+    if (h.state === 'done' && h.type !== 'fix' && h.from && (h.kind === 'move' || h.kind === 'end')) { // 떠난 자리가 지금 비었는지(등록 자료 기준)
+      const free = (h.plats || []).filter((i) => D.plats[i] && !D.chans.some((c) => c.c[i] && String(c.c[i][0]) === String(h.from[0]))).length;
+      if (free) notes.push(h.from[0] + '번은 등록 자료상 지금 비어 있음' + (free < h.plats.length ? '(' + free + '개 구역)' : ''));
+    }
+    if (h.note) notes.push(h.note); if (h.state !== 'planned' && h.type !== 'fix' && !h.checked) notes.push('공식 채널표 확인 전');
+    if (notes.length) r.append(el('small', '', notes.join(' · ')));
+    return r;
+  }
+  function historyView(D, state, rerender) {
+    const box = el('div', 'lu'); const all = hist(D);
+    const cat = (h) => (h.state === 'planned' ? 'plan' : h.type === 'fix' ? 'fix' : 'change');
+    const sums = Array.isArray(D.historySummary) ? D.historySummary : [];
+    const n = { plan: 0, change: 0, fix: sums.length }; all.forEach((h) => { n[cat(h)]++; });
+    if (!state.hc) state.hc = n.change ? 'change' : n.plan ? 'plan' : 'fix';
+    const bar = el('div', 'lu-card lu-bar'), q = el('div', 'lu-quick');
+    [['change', '실제 개편'], ['plan', '변경 예정'], ['fix', '자료 정정']].forEach(([k, l]) => { const b = el('button', '', l + ' ' + n[k]); b.type = 'button'; b.setAttribute('aria-pressed', String(state.hc === k)); b.addEventListener('click', () => { state.hc = k; rerender(); }); q.append(b); });
+    const r = el('div', 'lu-row');
+    const inp = el('input', 'lu-in'); inp.type = 'search'; inp.placeholder = '채널 이름이나 번호'; inp.setAttribute('aria-label', '이력에서 채널 이름이나 번호 찾기'); inp.value = state.hq || '';
+    const os = el('select', 'lu-in'); os.setAttribute('aria-label', '플랫폼'); os.append(new Option('전체 플랫폼', '')); [...new Set(groupsOf(D).map((g) => g.op))].forEach((o) => os.append(new Option(o, o))); os.value = state.ho || '';
+    const ks = el('select', 'lu-in'); ks.setAttribute('aria-label', '변경 종류'); ks.append(new Option('전체 종류', '')); Object.keys(KIND).forEach((k) => { if (all.some((h) => h.kind === k)) ks.append(new Option(KIND[k], k)); }); ks.value = state.hk || '';
+    r.append(inp, os, ks); bar.append(q, r); box.append(bar);
+    box.append(el('p', 'lu-note', state.hc === 'fix' ? '사업자가 바꾼 것이 아니라, 이 사이트에 잘못 적혀 있던 번호를 공식 채널표에 맞춰 고친 기록입니다.' : state.hc === 'plan' ? '공지로 알려졌지만 시행 전이거나 공식 채널표에서 아직 확인하지 못한 변경입니다. 확인되면 실제 개편으로 옮깁니다.' : '사업자가 실제로 바꾼 번호와 편성입니다.'));
+    const out = el('div', 'lu'); box.append(out);
+    const draw = () => {
+      out.replaceChildren(); const s1 = (state.hq || '').trim().toLowerCase().replace(/\s/g, '');
+      const hit = all.filter((h) => cat(h) === state.hc && (!state.hk || h.kind === state.hk) && (!state.ho || (h.plats || []).some((i) => D.plats[i] && D.plats[i].op === state.ho))
+        && (!s1 || h.ch.toLowerCase().replace(/\s/g, '').includes(s1) || [h.from, h.to].some((v) => v && String(v[0]) === s1)));
+      const by = new Map(); hit.sort((a, b) => (state.hc === 'plan' ? 1 : -1) * String(a.date || '').localeCompare(String(b.date || '')) || a.ch.localeCompare(b.ch, 'ko')).forEach((h) => { const k = h.date || '시행일 미상'; if (!by.has(k)) by.set(k, []); by.get(k).push(h); });
+      if (state.hc === 'fix' && !s1 && !state.hk) { const ss = sums.filter((x) => !state.ho || x.op === state.ho); if (ss.length) { const card = el('section', 'lu-card lu-sec'); card.append(el('h4', '', '한꺼번에 고친 내역')); ss.forEach((x) => { const d = el('div', 'lu-hs'); d.append(el('span', '', x.date || ''), el('b', '', x.op || ''), el('span', '', x.text || ''), el('span', 'c', x.count ? x.count + '칸' : '')); card.append(d); }); out.append(card); } }
+      by.forEach((list, k) => { const card = el('section', 'lu-card lu-sec'); const h4 = el('h4', '', k); h4.append(el('small', '', list.length + '건')); card.append(h4); list.forEach((h) => card.append(histRow(D, h))); out.append(card); });
+      if (!out.firstChild) out.append(el('p', 'lu-note', '조건에 맞는 이력이 없습니다.'));
+    };
+    os.addEventListener('change', () => { state.ho = os.value; draw(); }); ks.addEventListener('change', () => { state.hk = ks.value; draw(); }); inp.addEventListener('input', () => { state.hq = inp.value; draw(); });
+    draw(); return box;
+  }
+  function histBlock(D, list) { const b = el('div', 'lu-hb'); b.append(el('h4', '', '변경 이력')); list.slice().sort((a, c) => String(c.date || '').localeCompare(String(a.date || ''))).forEach((h) => { const w = el('div', 'lu-hd'); w.append(el('time', '', (h.date || '시행일 미상') + (h.state === 'planned' ? ' 예정' : h.type === 'fix' ? ' 자료 정정' : '')), histRow(D, h, true)); b.append(w); }); return b; }
+
   // 플랫폼별 보기: 플랫폼 하나를 고르면 채널이 번호순(100번 단위) 또는 장르순으로 나온다
   function byPlat(D, state, rerender) {
     const box = el('div', 'lu');
@@ -1066,7 +1145,7 @@
     const top = el('div', 'lu-top'); const sc = el('div', 'scope'); sc.append(el('b', '', p.op + (p.kind === '케이블' ? ' ' + tlabel(p) : '') + (p.region ? ' ' + p.region : '')), ' · 채널 ', el('b', '', String(list.length)), '개');
     const key = el('div', 'lu-key');
     [['v', '공식 채널표와 대조함 ' + ok], ['u', '아직 대조 전 ' + (list.length - ok)]].forEach(([c, l]) => { const s1 = el('span'); s1.append(el('i', c, '65'), l); key.append(s1); });
-    const src = el('span', 'pct', '확인일 ' + (p.date || '-') + ' · ' + p.src); src.title = '기준: ' + p.basis; key.append(src);
+    const src = el('span', 'pct', '마지막 대조 ' + (((D.verifiedSrc || {})[pi] || {}).verifiedAt || '아직 없음') + ' · ' + p.src); src.title = '기준: ' + p.basis; key.append(src);
     top.append(sc, key); box.append(top);
 
     const out = el('div', 'lu'); box.append(out);
@@ -1085,7 +1164,7 @@
         secs.get(k).forEach(({ c, v, st }) => {
           const it = el('button', 'lu-chn' + (st === 'verified_present' ? '' : ' u') + (ME.test(c.n) && MINE() ? ' me' : '')); it.type = 'button';
           it.title = c.n + ' · ' + tierText(p, v) + ' · ' + (STATUS_META[st] || STATUS_META.unknown).label + ' — 누르면 다른 플랫폼 번호를 봅니다';
-          const nm = el('span', '', c.n); if (st === 'source_conflict') nm.append(el('em', '', ' ⚠'));
+          const nm = el('span', '', c.n); if (st === 'source_conflict') nm.append(el('em', '', ' ⚠')); const pl = planned(D, pi, c.n); if (pl) { nm.append(planMark(pl)); it.title += ' · ' + planText(pl); }
           it.append(el('b', '', v[0]), nm);
           const sm = state.grp ? (v[1] > 0 && p.prods && p.prods[v[1]] ? p.prods[v[1]] + '부터' : '') : c.g; if (sm) it.append(el('small', '', sm));
           it.addEventListener('click', () => openChannelDetail(D, c)); ol.append(it);
@@ -1104,10 +1183,10 @@
     const wrap = el('div', 'lu');
     if (MINE()) wrap.append(meCards(D));
     const seg = el('div', 'lu-seg');
-    [['pl', '플랫폼별 채널'], ['mx', '채널별 번호 비교'], ['rg', '방송구역별 번호'], ['em', '빈 채널번호']].forEach(([k, l]) => { const b = el('button', '', l); b.type = 'button'; b.setAttribute('aria-pressed', String(state.v === k)); b.addEventListener('click', () => { state.v = k; rerender(); }); seg.append(b); });
+    [['pl', '플랫폼별 채널'], ['mx', '채널별 번호 비교'], ...(hist(D).length || (D.historySummary || []).length ? [['hs', '변경 이력']] : []), ['rg', '방송구역별 번호'], ['em', '빈 채널번호']].forEach(([k, l]) => { const b = el('button', '', l); b.type = 'button'; b.setAttribute('aria-pressed', String(state.v === k)); b.addEventListener('click', () => { state.v = k; rerender(); }); seg.append(b); });
     if (window.pnMineBtn) seg.append(window.pnMineBtn());
     wrap.append(seg);
-    wrap.append(state.v === 'mx' ? matrix(D, state, rerender) : state.v === 'rg' ? byRegion(D, state, rerender) : state.v === 'em' ? emptyView(D, state, rerender) : byPlat(D, state, rerender));
+    wrap.append(state.v === 'mx' ? matrix(D, state, rerender) : state.v === 'rg' ? byRegion(D, state, rerender) : state.v === 'hs' ? historyView(D, state, rerender) : state.v === 'em' ? emptyView(D, state, rerender) : byPlat(D, state, rerender));
     root.replaceChildren(wrap);
   };
 })();
