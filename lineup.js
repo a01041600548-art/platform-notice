@@ -1069,7 +1069,7 @@
   function histRow(D, h, noName) {
     const r = el('div', 'lu-hr'); r.append(el('span', 'k k-' + h.kind, KIND[h.kind] || h.kind));
     if (!noName) { const c = D.chans.find((x) => x.n === h.ch); const n = el(c ? 'button' : 'b', 'n', h.ch); if (c) { n.type = 'button'; n.title = '누르면 전체 플랫폼 번호를 봅니다'; n.addEventListener('click', () => openChannelDetail(D, c)); } r.append(n); }
-    const mv = el('span', 'm', moveText(h)); if (h.state === 'withdrawn') mv.append(el('em', '', ' 철회됨')); r.append(mv);
+    const mv = el('span', 'm', h.kind === 'add' ? noOf(h.to) : h.kind === 'end' ? noOf(h.from) : h.kind === 'tier' || h.kind === 'rename' ? noOf(h.to || h.from) : moveText(h)); if (h.state === 'withdrawn') mv.append(el('em', '', ' 철회됨')); r.append(mv);
     const w = el('span', 'w', whereText(D, h)); w.title = (h.plats || []).map((i) => D.plats[i]).filter(Boolean).map((p) => p.op + ' ' + tlabel(p) + (p.region ? ' ' + p.region : '')).join(', '); r.append(w);
     const s1 = el('span', 's'); const u = safeUrl(h.url);
     if (u) { const a = el('a', '', '근거 ↗'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.title = h.src || ''; s1.append(a); } else if (h.src) { s1.append('근거: ' + h.src); s1.title = h.src; }
@@ -1085,24 +1085,24 @@
   }
   function historyView(D, state, rerender) {
     const box = el('div', 'lu'); const all = hist(D);
-    const cat = (h) => (h.state === 'planned' ? 'plan' : h.type === 'fix' ? 'fix' : 'change');
+    const cat = (h) => (h.state === 'planned' ? 'plan' : h.state === 'withdrawn' ? 'off' : h.type === 'fix' ? 'fix' : 'change');
     const sums = Array.isArray(D.historySummary) ? D.historySummary : [];
-    const n = { plan: 0, change: 0, fix: sums.length }; all.forEach((h) => { n[cat(h)]++; });
+    const n = { plan: 0, change: 0, off: 0, fix: sums.length }; all.forEach((h) => { n[cat(h)]++; });
     if (!state.hc) state.hc = n.change ? 'change' : n.plan ? 'plan' : 'fix';
     const bar = el('div', 'lu-card lu-bar'), q = el('div', 'lu-quick');
-    [['change', '실제 개편'], ['plan', '변경 예정'], ['fix', '자료 정정']].forEach(([k, l]) => { const b = el('button', '', l + ' ' + n[k]); b.type = 'button'; b.setAttribute('aria-pressed', String(state.hc === k)); b.addEventListener('click', () => { state.hc = k; rerender(); }); q.append(b); });
+    [['change', '실제 개편'], ['plan', '변경 예정'], ...(n.off ? [['off', '철회']] : []), ['fix', '자료 정정']].forEach(([k, l]) => { const b = el('button', '', l + ' ' + n[k]); b.type = 'button'; b.setAttribute('aria-pressed', String(state.hc === k)); b.addEventListener('click', () => { state.hc = k; rerender(); }); q.append(b); });
     const r = el('div', 'lu-row');
     const inp = el('input', 'lu-in'); inp.type = 'search'; inp.placeholder = '채널 이름이나 번호'; inp.setAttribute('aria-label', '이력에서 채널 이름이나 번호 찾기'); inp.value = state.hq || '';
     const os = el('select', 'lu-in'); os.setAttribute('aria-label', '플랫폼'); os.append(new Option('전체 플랫폼', '')); [...new Set(groupsOf(D).map((g) => g.op))].forEach((o) => os.append(new Option(o, o))); os.value = state.ho || '';
     const ks = el('select', 'lu-in'); ks.setAttribute('aria-label', '변경 종류'); ks.append(new Option('전체 종류', '')); Object.keys(KIND).forEach((k) => { if (all.some((h) => h.kind === k)) ks.append(new Option(KIND[k], k)); }); ks.value = state.hk || '';
     r.append(inp, os, ks); bar.append(q, r); box.append(bar);
-    box.append(el('p', 'lu-note', state.hc === 'fix' ? '사업자가 바꾼 것이 아니라, 이 사이트에 잘못 적혀 있던 번호를 공식 채널표에 맞춰 고친 기록입니다.' : state.hc === 'plan' ? '공지로 알려졌지만 시행 전이거나 공식 채널표에서 아직 확인하지 못한 변경입니다. 확인되면 실제 개편으로 옮깁니다.' : '사업자가 실제로 바꾼 번호와 편성입니다.'));
+    box.append(el('p', 'lu-note', state.hc === 'fix' ? '사업자가 바꾼 것이 아니라, 이 사이트에 잘못 적혀 있던 번호를 공식 채널표에 맞춰 고친 기록입니다.' : state.hc === 'plan' ? '공지로 알려졌지만 시행 전이거나 공식 채널표에서 아직 확인하지 못한 변경입니다. 확인되면 실제 개편으로 옮깁니다.' : state.hc === 'off' ? '공지했다가 거둬들인 변경입니다. 채널은 원래 번호 그대로입니다.' : '사업자가 실제로 바꾼 번호와 편성입니다.'));
     const out = el('div', 'lu'); box.append(out);
     const draw = () => {
       out.replaceChildren(); const s1 = (state.hq || '').trim().toLowerCase().replace(/\s/g, '');
       const hit = all.filter((h) => cat(h) === state.hc && (!state.hk || h.kind === state.hk) && (!state.ho || (h.plats || []).some((i) => D.plats[i] && D.plats[i].op === state.ho))
         && (!s1 || h.ch.toLowerCase().replace(/\s/g, '').includes(s1) || [h.from, h.to].some((v) => v && String(v[0]) === s1)));
-      const by = new Map(); hit.sort((a, b) => (state.hc === 'plan' ? 1 : -1) * String(a.date || '').localeCompare(String(b.date || '')) || a.ch.localeCompare(b.ch, 'ko')).forEach((h) => { const k = h.date || '시행일 미상'; if (!by.has(k)) by.set(k, []); by.get(k).push(h); });
+      const by = new Map(); hit.sort((a, b) => (state.hc === 'plan' ? 1 : -1) * String(a.date || (state.hc === 'plan' ? '9' : '')).localeCompare(String(b.date || (state.hc === 'plan' ? '9' : ''))) || a.ch.localeCompare(b.ch, 'ko')).forEach((h) => { const k = h.date || (h.type === 'fix' && h.checked ? h.checked + ' 고침' : '시행일 미상'); if (!by.has(k)) by.set(k, []); by.get(k).push(h); });
       if (state.hc === 'fix' && !s1 && !state.hk) { const ss = sums.filter((x) => !state.ho || x.op === state.ho); if (ss.length) { const card = el('section', 'lu-card lu-sec'); card.append(el('h4', '', '한꺼번에 고친 내역')); ss.forEach((x) => { const d = el('div', 'lu-hs'); d.append(el('span', '', x.date || ''), el('b', '', x.op || ''), el('span', '', x.text || ''), el('span', 'c', x.count ? x.count + '칸' : '')); card.append(d); }); out.append(card); } }
       by.forEach((list, k) => { const card = el('section', 'lu-card lu-sec'); const h4 = el('h4', '', k); h4.append(el('small', '', list.length + '건')); card.append(h4); list.forEach((h) => card.append(histRow(D, h))); out.append(card); });
       if (!out.firstChild) out.append(el('p', 'lu-note', '조건에 맞는 이력이 없습니다.'));
@@ -1110,7 +1110,7 @@
     os.addEventListener('change', () => { state.ho = os.value; draw(); }); ks.addEventListener('change', () => { state.hk = ks.value; draw(); }); inp.addEventListener('input', () => { state.hq = inp.value; draw(); });
     draw(); return box;
   }
-  function histBlock(D, list) { const b = el('div', 'lu-hb'); b.append(el('h4', '', '변경 이력')); list.slice().sort((a, c) => String(c.date || '').localeCompare(String(a.date || ''))).forEach((h) => { const w = el('div', 'lu-hd'); w.append(el('time', '', (h.date || '시행일 미상') + (h.state === 'planned' ? ' 예정' : h.type === 'fix' ? ' 자료 정정' : '')), histRow(D, h, true)); b.append(w); }); return b; }
+  function histBlock(D, list) { const b = el('div', 'lu-hb'); b.append(el('h4', '', '변경 이력')); list.slice().sort((a, c) => String(c.date || '').localeCompare(String(a.date || ''))).forEach((h) => { const w = el('div', 'lu-hd'); w.append(el('time', '', h.type === 'fix' ? (h.checked || h.date || '') + ' 자료 정정' : (h.date || '시행일 미상') + (h.state === 'planned' ? ' 예정' : '')), histRow(D, h, true)); b.append(w); }); return b; }
 
   // 플랫폼별 보기: 플랫폼 하나를 고르면 채널이 번호순(100번 단위) 또는 장르순으로 나온다
   function byPlat(D, state, rerender) {
