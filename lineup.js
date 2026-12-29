@@ -1116,22 +1116,22 @@
     const nm = (g) => shortOp(g.op) + (g.kind === '케이블' ? ' ' + tlabel(g.p) : '');
     const regs = (g, idx) => (g.idx.length === 1 ? shortReg(D.plats[idx[0]].region || '') : idx.length === g.idx.length ? '전체 ' + idx.length + '개 구역' : idx.length > 6 ? idx.length + '개 구역' : idx.map((i) => shortReg(D.plats[i].region || '')).join(', '));
     const nOn = new Set(on.map((x) => x.g.key)).size; const offAll = off.filter((x) => x.idx.length === x.g.idx.length);
-    const sum = el('p', 'lu-castsum'); sum.append('라인업 ' + G.length + '개 중 ', el('b', '', nOn + '개에서 송출'), offAll.length ? ' · 채널표에 없는 곳 ' + offAll.length + '개' : ''); wrap.append(sum);
+    const sum = el('p', 'lu-castsum'); sum.append('라인업 ' + G.length + '개 중 ', el('b', '', nOn + '개에서 송출'), offAll.length ? ' · 채널표에서 찾지 못한 곳 ' + offAll.length + '개' : ''); wrap.append(sum);
     GORDER_PG.forEach((pg) => {
       const rows = on.filter((x) => platGroup(x.g.p) === pg); if (!rows.length) return;
       const sec = el('section', 'lu-castg'); sec.append(el('h4', '', pg)); let last = '';
       rows.forEach(({ g, v, st, idx }) => {
         const p = D.plats[idx[0]]; const row = el('div', 'lu-castr' + (st === 'verified_present' ? '' : ' u')); const name = nm(g);
         row.append(el('b', 'o', name === last ? '' : name), el('span', 'no', v[0] + '번')); last = name;
-        const pr = v[1] < 0 ? '상품 확인 필요' : prodOf(p, v) ? fullProd(p.prods[v[1]]) + (v[1] < p.prods.length - 1 ? ' 이상' : '') : '최저 상품부터'; row.append(el('span', 'p' + (v[1] < 0 ? ' q' : ''), pr));
+        const pr = v[1] < 0 ? '별도 가입 또는 상품 미확인' : prodOf(p, v) ? fullProd(p.prods[v[1]]) + (v[1] < p.prods.length - 1 ? ' 이상' : '') : '최저 상품부터'; row.append(el('span', 'p' + (v[1] < 0 ? ' q' : ''), pr));
         const w = el('span', 'w', regs(g, idx)); w.title = idx.map((i) => D.plats[i].region).filter(Boolean).join(', '); row.append(w);
         const pl = planned(D, idx[0], c.n); if (pl) row.append(el('small', '', planText(pl))); if (st !== 'verified_present') row.append(el('small', '', (STATUS_META[st] || STATUS_META.unknown).label));
         sec.append(row);
       });
       wrap.append(sec);
     });
-    const list = (title, arr, note) => { if (!arr.length) return; const sec = el('section', 'lu-castg noair'); const h = el('h4', '', title); h.append(el('small', '', note)); sec.append(h); const l = el('div', 'lu-castoff'); arr.forEach(({ g, idx }) => { const s1 = el('span', '', nm(g)); if (idx.length < g.idx.length) { s1.append(el('small', '', ' ' + regs(g, idx))); s1.title = idx.map((i) => D.plats[i].region).join(', '); } l.append(s1); }); sec.append(l); wrap.append(sec); };
-    list('나오지 않는 곳', off, '공식 채널표와 대조했지만 이 채널이 없음'); list('확인이 필요한 곳', unk, '아직 확인하지 못했거나 자료가 서로 다름');
+    const list = (title, arr, note) => { if (!arr.length) return; const sec = el('section', 'lu-castg noair'); const h = el('h4', '', title); h.append(el('small', '', note)); sec.append(h); const l = el('div', 'lu-castoff'); arr.forEach(({ g, idx }) => { const s1 = el('span', '', nm(g)); if (idx.length < g.idx.length) { s1.append(el('small', '', ' ' + regs(g, idx))); } const vs = (D.verifiedSrc || {})[idx[0]]; if (vs) { const old = vs.effectiveDate && Date.parse(vs.verifiedAt || '') - Date.parse(vs.effectiveDate) > 120 * 864e5; if (old) s1.append(el('small', '', ' ' + vs.effectiveDate.slice(0, 7) + ' 표 기준')); s1.title = [idx.map((i) => D.plats[i].region).filter(Boolean).join(', '), vs.effectiveDate ? '채널표 기준일 ' + vs.effectiveDate : '', vs.verifiedAt ? '대조일 ' + vs.verifiedAt : ''].filter(Boolean).join(' · '); } l.append(s1); }); sec.append(l); wrap.append(sec); };
+    list('공식 채널표에서 찾지 못한 곳', off, '송출하지 않거나 표에 다른 이름으로 실렸을 수 있음'); list('확인이 필요한 곳', unk, '아직 확인하지 못했거나 자료가 서로 다름');
     return wrap;
   }
   function castView(D, state, rerender) {
@@ -1161,14 +1161,15 @@
     if (!prods.length || !known.length) { const e = el('section', 'lu-card lu-sec'); e.append(el('h4', '', p.op + (p.kind === '케이블' ? ' ' + tlabel(p) : '') + ' 상품 구성은 아직 확인하지 못했습니다'), el('p', 'lu-note', '채널 ' + all.length + '개의 번호는 있지만, 어느 상품부터 나오는지는 확인되지 않았습니다. 확인되면 이 화면에 나옵니다.')); box.append(e); return box; }
     const seg = el('div', 'lu-seg'); seg.append(segBtn('추가되는 채널', !state.pall, () => { state.pall = false; rerender(); }), segBtn('상품 전체 채널', !!state.pall, () => { state.pall = true; rerender(); })); r.append(seg);
     const id = pi + ''; if (state.pfor !== id) { state.pfor = id; state.psel = -1; }
+    const approx = p.op === '딜라이브'; // 공식 자료에서 일부 채널이 상위 상품에 빠져 있어 포함 관계가 정확하지 않다
     const cards = el('div', 'lu-pcards'); let cum = 0;
     prods.forEach((n, k) => {
       const add = known.filter((x) => x.v[1] === k).length; cum += add;
-      const b = el('button', 'lu-pcard'); b.type = 'button'; b.setAttribute('aria-pressed', String(state.psel === k)); b.append(el('span', '', fullProd(n)), el('b', '', cum + '개'), el('small', '', k === 0 ? '가장 낮은 상품' : add ? '아래 상품보다 ' + add + '개 추가' : '추가 확인된 채널 없음'));
+      const b = el('button', 'lu-pcard'); b.type = 'button'; b.setAttribute('aria-pressed', String(state.psel === k)); b.append(el('span', '', fullProd(n)), el('b', '', (approx ? '약 ' : '') + cum + '개'), el('small', '', k === 0 ? '가장 낮은 상품' : add ? '아래 상품보다 ' + add + '개 추가' : '추가 확인된 채널 없음'));
       b.addEventListener('click', () => { state.psel = state.psel === k ? -1 : k; rerender(); }); cards.append(b);
     });
     box.append(cards);
-    box.append(el('p', 'lu-note', p.op + (p.region ? ' ' + p.region : '') + ' 채널 ' + all.length + '개 기준입니다. 낮은 상품의 채널은 높은 상품에도 들어갑니다. 상품을 누르면 그 상품만 봅니다.' + (unk.length ? ' 어느 상품인지 모르는 ' + unk.length + '개는 개수에서 빼고 맨 아래에 따로 적었습니다.' : '')));
+    box.append(el('p', 'lu-note', p.op + (p.region ? ' ' + p.region : '') + ' 채널 ' + all.length + '개 기준입니다. 낮은 상품의 채널은 높은 상품에도 들어갑니다. 상품을 누르면 그 상품만 봅니다.' + (approx ? ' 다만 딜라이브는 공식 자료에서 일부 채널이 높은 상품에 빠져 있어 실제와 몇 개 다를 수 있습니다.' : '') + (unk.length ? ' 별도 가입 채널이거나 상품을 확인하지 못한 ' + unk.length + '개는 개수에서 빼고 맨 아래에 따로 적었습니다.' : '')));
     const sec = (title, sub, items) => { const card = el('section', 'lu-card lu-sec'); const h = el('h4', '', title); h.append(el('small', '', sub)); card.append(h);
       const by = new Map(); items.forEach((x) => { const k = x.c.g || '장르 미지정'; if (!by.has(k)) by.set(k, []); by.get(k).push(x); });
       const o = (k) => { const i = GORDER.indexOf(k); return i < 0 ? 999 : i; };
@@ -1176,7 +1177,7 @@
       if (!items.length) card.append(el('p', 'lu-note', '이 상품에서 새로 추가되는 것으로 확인된 채널이 없습니다.'));
       box.append(card); };
     prods.forEach((n, k) => { if (state.psel >= 0 && state.psel !== k) return; const items = known.filter((x) => (state.pall ? x.v[1] <= k : x.v[1] === k)); sec(fullProd(n), state.pall ? '전체 ' + items.length + '개' : (k ? '추가 ' : '기본 ') + items.length + '개', items); });
-    if (unk.length) sec('상품 확인 필요', unk.length + '개 · 번호는 있지만 어느 상품부터 나오는지 확인하지 못함', unk);
+    if (unk.length) sec('별도 가입 또는 상품 미확인', unk.length + '개 · 유료채널·선택팩이거나, 어느 상품부터 나오는지 확인하지 못한 채널', unk);
     return box;
   }
 
