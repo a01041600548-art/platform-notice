@@ -398,7 +398,7 @@
       box.append(launch(B, its, st, redo));
       const lost = its.filter((x) => x.lost.length).map((x) => x.c.name + ': ' + x.lost.join(', '));
       if (lost.length) box.append(el('p', 'cmp-note', '라인업에서 이름을 찾지 못해 세지 않은 채널 — ' + lost.join(' / ') + '. 2024년 말 실태조사에는 있었으나 이름이 바뀌었거나 방송이 끝났을 수 있습니다.'));
-      box.append(el('p', 'cmp-note', '회사 전체를 볼 때 플랫폼별 칸의 ‘개’는 나오는 채널 수입니다. ‘없음’은 대조한 공식 채널표에서 채널 이름을 찾지 못했다는 뜻입니다. LG헬로비전은 일부 구역, 딜라이브는 디지털만 자료가 있어 실제 런칭보다 적게 보일 수 있습니다.'));
+      box.append(el('p', 'cmp-note', '회사 전체를 볼 때 플랫폼별 칸의 ‘개’는 나오는 채널 수입니다. ‘없음’은 대조한 공식 채널표에서 채널 이름을 찾지 못했다는 뜻입니다. 딜라이브는 디지털 채널표만 자료가 있어 실제 런칭보다 적게 보일 수 있습니다.'));
     }
     return box;
   }
