@@ -291,8 +291,8 @@
   #app .lu-g1 thead tr.op th > div { white-space: nowrap; letter-spacing: -.03em; }
   #app .lu-g1 thead th { font-size: .8em; border-bottom: 1px solid var(--lu-ink); vertical-align: top; }
   #app .lu-g1 thead tr.pg th { top: 0; height: 28px; padding: 0 .3em; vertical-align: middle; border-bottom: 1px solid var(--lu-line); color: var(--lu-muted); }
-  #app .lu-g1 thead tr.op th { top: 28px; }
-  #app .lu-g1 thead th.ch { top: 0; vertical-align: bottom; padding-bottom: .5em; }
+  #app .lu-g1 thead tr.op th { top: 28px; vertical-align: middle; }
+  #app .lu-g1 thead th.ch { top: 0; vertical-align: middle; }
   #app .lu-g1 .g0 { border-left: 2px solid color-mix(in srgb, var(--lu-ink) 30%, var(--lu-line)); } #app .lu-g1 .gl:not(.g0) { border-left: 0; }
   #app .lu-g1 th small { display: block; font-weight: 500; color: var(--lu-muted); font-size: .92em; }
   #app .lu-g1 th small.ok { color: #15803d; } #app .lu-g1 th small.no { color: var(--lu-muted); }
@@ -300,6 +300,7 @@
   #app .lu-g1 td.no { font-weight: 800; } #app .lu-g1 td.no.u { font-weight: 500; }
   #app .lu-g1 td.na { opacity: .5; font-weight: 400; }
   #app .lu-g1 tr.gh td { position: static; text-align: left; background: color-mix(in srgb, var(--lu-ink) 4%, var(--lu-card)); padding: .5em .9em; font-weight: 800; }
+  #app .lu-g1 tr.gh.first { display: none; } #app .lu-g1 thead th.ch { color: var(--lu-ink) !important; font-size: .88em !important; font-weight: 800 !important; padding-left: .8em; white-space: normal; word-break: keep-all; line-height: 1.3; }
   #app .lu-g1 tr.gh span { position: sticky; left: .9em; } #app .lu-g1 tr.gh small { font-weight: 500; color: var(--lu-muted); margin-left: .4em; }
   #app .lu-g1 tbody tr:nth-child(even) td:not(.u) { background: var(--lu-card); } #app .lu-g1 tbody tr.gh td { background: color-mix(in srgb, var(--lu-ink) 4%, var(--lu-card)) !important; }
   #app .lu-g1 tbody tr:not(.gh):hover td { background: color-mix(in srgb, var(--c2, #2563eb) 9%, var(--lu-card)); }
@@ -850,24 +851,25 @@
       // 표 위 한 줄 설명
       const key = el('div', 'lu-key');
       [['v', '65', '공식 채널표와 대조함'], ['u', '65', '아직 대조 전'], ['', '─', '번호 못 찾음']].forEach(([c, n, l]) => { const s1 = el('span'); s1.append(el('i', c, n), l); key.append(s1); });
-      const kp = el('span', '', '사업자 이름 아래 % = 대조를 마친 비율'); kp.className = 'pct'; key.append(kp); topbar.insertBefore(key, exportBtn);
+      topbar.insertBefore(key, exportBtn);
       const card = el('div', 'lu-card lu-wrap lu-gw'); const t = el('table', 'lu-t lu-g1' + (state.dense ? ' dense' : '')); t.style.setProperty('--n', cols.length);
-      const h1 = el('tr', 'pg'), hr = el('tr', 'op'); const c0 = el('th', 'ch', '채널'); c0.rowSpan = 2; h1.append(c0);
+      const h1 = el('tr', 'pg'), hr = el('tr', 'op'); const c0 = el('th', 'ch', '채널'); // 장르순이면 지금 보고 있는 장르를 이 칸에 보여 준다
+       c0.rowSpan = 2; h1.append(c0);
       const first = cols.map(({ i }, k) => !k || platGroup(D.plats[i]) !== platGroup(D.plats[cols[k - 1].i]));
       cols.forEach(({ g, i }, k) => { const p = D.plats[i];
         if (first[k]) { const th1 = el('th', 'g0', platGroup(p)); let n = 1; while (k + n < cols.length && !first[k + n]) n++; th1.colSpan = n; h1.append(th1); }
         const th = el('th', 'gl' + (first[k] ? ' g0' : '')); th.title = p.op + ' ' + tlabel(p) + (p.region ? ' · ' + p.region : '') + (p.date ? ' · ' + p.date + ' 기준' : '');
         const nb = el('button', 'opn', shortOp(g.op)); nb.type = 'button'; nb.setAttribute('aria-label', p.op + ' 채널을 번호순으로 보기'); nb.addEventListener('click', () => { state.v = 'pl'; state.pgk = groupsOf(D).findIndex((x) => x.key === g.key); rerender(); }); th.append(nb);
-        if (p.kind === '케이블' && (state.allCols || state.k || cols.filter((x) => x.g.op === g.op).length > 1 || tlabel(p) !== '디지털')) th.append(el('small', '', tlabel(p)));
+        if (p.kind === '케이블' && (state.allCols || state.k || cols.filter((x) => x.g.op === g.op && platGroup(D.plats[x.i]) === platGroup(p)).length > 1 || tlabel(p) !== '디지털')) th.append(el('small', '', tlabel(p)));
         const vs = verifiedSet(D, i); let tot = 0, ok = 0; D.chans.forEach((c) => { if (c.c[i]) { tot++; if (vs && vs.has(c.n)) ok++; } });
-        const r = tot ? Math.floor(ok / tot * 100) : 0; const sm = el('small', r >= 95 ? 'ok' : 'no', ok ? r + '%' : '대조 전'); sm.title = '번호 ' + tot + '개 중 ' + ok + '개 대조'; th.append(sm);
+        const r = tot ? Math.floor(ok / tot * 100) : 0; th.title += ' · 번호 ' + tot + '개 중 ' + ok + '개 대조(' + r + '%)';
         if (g.idx.length > 1) { const s1 = el('select'); s1.setAttribute('aria-label', g.op + ' 방송구역'); g.idx.forEach((x) => s1.append(new Option(shortReg(D.plats[x].region), D.plats[x].region))); s1.value = p.region; s1.addEventListener('change', () => { state.reg[g.op] = s1.value; rerender(); }); th.append(s1); }
         else if (p.region && p.region !== 'SO 공통') th.append(el('small', '', shortReg(p.region)));
         hr.append(th); });
       const thd = el('thead'); thd.append(h1, hr); t.append(thd);
       const tb = el('tbody'); let lastG = null; const gn = {}; rows.forEach((c) => { gn[c.g] = (gn[c.g] || 0) + 1; });
       rows.slice(0, state.lim).forEach((c) => {
-        if (state.s === 'g' && c.g !== lastG) { lastG = c.g; const gr = el('tr', 'gh'), gd = el('td'); gd.colSpan = cols.length + 1; const s1 = el('span', '', c.g || '장르 미지정'); s1.append(el('small', '', gn[c.g] + '개')); gd.append(s1); gr.append(gd); tb.append(gr); }
+        if (state.s === 'g' && c.g !== lastG) { lastG = c.g; const gr = el('tr', 'gh' + (tb.firstChild ? '' : ' first')); gr.dataset.g = c.g || '장르 미지정'; gr.dataset.n = gn[c.g] + '개'; const gd = el('td'); gd.colSpan = cols.length + 1; const s1 = el('span', '', c.g || '장르 미지정'); s1.append(el('small', '', gn[c.g] + '개')); gd.append(s1); gr.append(gd); tb.append(gr); }
         const tr = el('tr', ME.test(c.n) && MINE() ? 'me' : '');
         const td0 = el('td', 'ch'); td0.style.setProperty('--gc', GC[c.g] || '#94a3b8'); td0.append(c.n); td0.tabIndex = 0; td0.setAttribute('role', 'button'); td0.title = [c.n, c.g, c.corp].filter(Boolean).join(' · ') + ' — 누르면 전체 사업자 번호를 봅니다'; td0.addEventListener('click', () => openChannelDetail(D, c)); td0.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openChannelDetail(D, c); } }); tr.append(td0);
         cols.forEach(({ i }, k0) => {
@@ -886,6 +888,11 @@
         tb.append(tr);
       });
       t.append(tb); card.append(t); bodyBox.append(card);
+      if (state.s === 'g') {
+        const heads = [...tb.querySelectorAll('tr.gh')]; let now = null;
+        const mark = () => { const y = card.getBoundingClientRect().top + thd.offsetHeight; let cur = heads[0]; heads.forEach((h) => { if (h !== heads[0] && h.getBoundingClientRect().top < y + 4) cur = h; }); if (cur && cur !== now) { now = cur; c0.replaceChildren(cur.dataset.g, el('small', '', cur.dataset.n)); } };
+        card.addEventListener('scroll', mark, { passive: true }); c0.replaceChildren(heads[0].dataset.g, el('small', '', heads[0].dataset.n));
+      }
       if (rows.length > state.lim) { const more = el('button', 'lu-more', `더 보기 (${rows.length - state.lim}개 더)`); more.type = 'button'; more.addEventListener('click', () => { state.lim += 100; updateBody(); }); bodyBox.append(more); }
       const leg = el('div', 'lu-leg'); leg.append(el('span', '', '번호를 누르면 근거가 열립니다'));
       [['#2563eb', '2단계 상품부터'], ['#7c3aed', '3단계 상품부터'], ['#db2777', '4단계 이상']].forEach(([cl, l]) => { const s = el('i', '', '■ ' + l); s.style.color = cl; leg.append(s); });
