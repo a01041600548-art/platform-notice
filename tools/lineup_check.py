@@ -3,7 +3,7 @@
 사용법: python3 tools/lineup_check.py <비밀번호> [--accept] [--json 결과.json]
   기준은 저장소의 lineup_official.enc.json(암호화). --accept 를 붙이면 이번에 읽은 것으로 기준을 바꾼다.
   읽지 못한 표는 '읽기 실패'로 알리고 기준은 예전 것을 그대로 둔다(실패를 '변화 없음'으로 세지 않는다).
-  이 도구는 lineup.enc.json 을 바꾸지 않는다. 표에 없는 곳(KT·LG·HCN·CMB 등)은 사람이 도와야 한다."""
+  이 도구는 lineup.enc.json 을 바꾸지 않는다. 표에 없는 곳(KT·LG유플러스·HCN·CMB 등)은 사람이 도와야 한다."""
 import hashlib, html, json, os, re, subprocess, sys, tempfile, time, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
@@ -13,14 +13,17 @@ UA = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/1
 BW = 'https://www.bworld.co.kr/services/channel-lineup/'
 SKB = dict(zip(range(3, 49, 2), 'SU02 SU03 KG10 BS03 IC01 SU04 DG01 DG02 SU01 BS02 SU06 IC03 SU07 BS06 IC02 CN03 KG04 KG08 JB01 SU09 CN01 DG05 KG06'.split()))
 DLIVE = {'201': 90, '206': 91, '203': 92, '204': 93, '207': 94, '326': 95, '208': 96, '209': 97, '210': 98, '327': 99, '205': 100, '202': 101, '330': 102, '401': 103, '329': 104}
+LG = dict(zip('SC40000000 SCB1000000 SCB0000000 SCK0000000 SC70000000 SC91000000 SC60000000 SC50000000 SCC0000000 SCD0000000 SC10000000 SC20000000 SC30000000 SC90000000 SCJ0000000 SCG0000000 SCF0000000 SCM0000000 SCM1000000 SCE0000000 SCN0000000 SCP0000000'.split(), zip([73] + list(range(124, 145)), range(145, 167))))
+LG_URL = 'https://www.lghellovision.net/product/tv/'
+LG_UA = {'User-Agent': 'channel-lineup-checker/1.0'}
 DL_URL = 'https://www.dlive.kr/front/product/channel/prdChannelAction.do?method=view'
 
 
-def get(url, data=None, enc='utf-8'):
+def get(url, data=None, enc='utf-8', ua=UA):
     body = urllib.parse.urlencode(data, encoding=enc).encode() if data is not None else None
     for n in range(3):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, body, UA), timeout=20) as r:
+            with urllib.request.urlopen(urllib.request.Request(url, body, ua), timeout=20) as r:
                 return r.read()
         except Exception:
             if n == 2:
@@ -81,6 +84,22 @@ def dlive(i, grp, so, gu):
     return {i: table(rows)}
 
 
+def lghv(so, digital, vsb):
+    """LG헬로비전 한 구역: 디지털 표, 8VSB(헬로tv Now) 표, 편성표 PDF 파일 이름"""
+    r = {}
+    for i, t in ((digital, 'P'), (vsb, 'A')):
+        s = text(get(f'{LG_URL}getChannelList.do?So_Code={so}&type={t}&tabIdx=1', ua=LG_UA))
+        sid = re.search(r'name="So_Id" value="(\d+)"', s).group(1)
+        rows = []
+        for x in json.loads(get(LG_URL + 'getRealChannelList.do', dict(So_Code=so, So_Id=sid, type=t, PRD_TYPE='', keyword=''), ua=LG_UA))['list']:
+            prod = '' if t == 'A' else '유료' if '유료' in x['PRD_TYPE'] else next((n for k, n in (('EC', '이코노미'), ('BS', '베이직'), ('SD', '스탠다드'), ('PR', '뉴베이직')) if x[k + '_HD_YN'] == 'Y'), '')
+            rows.append((x['CHN_NUMBER'], x['PP_NAME'], prod))
+        r[i] = table(rows)
+        for f in re.findall(r"'([^']*편성표_([^'_]*)방송_[^']*\.pdf)'", s):
+            r[f'LG헬로비전 {f[1]} {"8VSB" if t == "A" else "디지털"} 편성표'] = f[0]
+    return r
+
+
 def jeju():
     u = 'https://www.kctvjeju.com/product/ajaxGetChannelList.kctv'
     a = json.loads(get(u, {'seq': '', 'ch_type': ''}))['list']
@@ -112,6 +131,11 @@ def abn():
     return r
 
 
+def lgpro():
+    s = text(get(LG_URL + 'channelView.do?tabIdx=1', ua=LG_UA))
+    return {'LG헬로비전 헬로tv Pro 편성표': re.search(r'[\w-]*hellotvpro_guide[\w-]*\.\w+', s).group(0)}
+
+
 def iscs():
     f = re.findall(r'/common/download/(cable_bak\d*\.pdf)', text(get('https://iscs.co.kr/my/?bct=07&mct=02&tab=02')))[0]
     return {'서경방송 이용약관': f + ' ' + digest(get('https://iscs.co.kr/common/download/' + f))}
@@ -124,7 +148,7 @@ def jcn():
     return {'JCN울산중앙방송 이용약관': digest(b)}
 
 
-FILES = [abn, iscs, jcn]
+FILES = [abn, iscs, jcn, lgpro]
 
 
 def crypt(tool, pw, a, b):
@@ -138,6 +162,8 @@ def jobs():
     for i, g in SKB.items():
         J.append((f'SK브로드밴드 {g} 디지털', lambda i=i, g=g: skb_cable(i, g, '3', 'NT00001927')))
         J.append((f'SK브로드밴드 {g} 8VSB', lambda i=i, g=g: skb_cable(i + 1, g, '7', 'NT00001925')))
+    for so, (a, b) in LG.items():
+        J.append((f'LG헬로비전 {so}', lambda a=(so, a, b): lghv(*a)))
     seen = set()
     for grp in '12':
         r = json.loads(get('https://www.dlive.kr/TransData.do', dict(worker='FrontPrdDigitalService', action='areaCodeAjax', areaGrpCd=grp, lCode='10', mCode='03')).decode('cp949'))
