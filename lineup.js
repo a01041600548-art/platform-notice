@@ -1130,7 +1130,7 @@
       });
       wrap.append(sec);
     });
-    const list = (title, arr, note) => { if (!arr.length) return; const sec = el('section', 'lu-castg off'); const h = el('h4', '', title); h.append(el('small', '', note)); sec.append(h); const l = el('div', 'lu-castoff'); arr.forEach(({ g, idx }) => { const s1 = el('span', '', nm(g)); if (idx.length < g.idx.length) { s1.append(el('small', '', ' ' + regs(g, idx))); s1.title = idx.map((i) => D.plats[i].region).join(', '); } l.append(s1); }); sec.append(l); wrap.append(sec); };
+    const list = (title, arr, note) => { if (!arr.length) return; const sec = el('section', 'lu-castg noair'); const h = el('h4', '', title); h.append(el('small', '', note)); sec.append(h); const l = el('div', 'lu-castoff'); arr.forEach(({ g, idx }) => { const s1 = el('span', '', nm(g)); if (idx.length < g.idx.length) { s1.append(el('small', '', ' ' + regs(g, idx))); s1.title = idx.map((i) => D.plats[i].region).join(', '); } l.append(s1); }); sec.append(l); wrap.append(sec); };
     list('나오지 않는 곳', off, '공식 채널표와 대조했지만 이 채널이 없음'); list('확인이 필요한 곳', unk, '아직 확인하지 못했거나 자료가 서로 다름');
     return wrap;
   }
