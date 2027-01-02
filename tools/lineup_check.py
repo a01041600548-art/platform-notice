@@ -123,6 +123,18 @@ def gcs(i, docs):
     return {i: table(rows)}
 
 
+def seokyung():
+    s = re.sub(r'(?s)<(script|style).*?</\1>|<!--.*?-->', '', text(get('https://iscs.co.kr/service/?bct=02&mct=04')))
+    a, b = [], []
+    for r in re.findall(r'(?s)<tr.*?</tr>', s):
+        c = [clean(x) for x in re.findall(r'(?s)<t[dh][^>]*>(.*?)</t[dh]>', r)]
+        for n, name in zip(c, c[1:]):
+            n = n.replace('★', '').strip()
+            if re.fullmatch(r'\d{1,3}(-\d)?', n) and name and not re.fullmatch(r'[\d-]+', name):
+                (b if '-' in n else a).append((n, name, ''))
+    return {110: table(b), 111: table(a), 112: table(a)}
+
+
 # ---- 표가 PDF·그림이라 파일이 바뀌었는지만 보는 곳: {이름: 파일 표시}
 def abn():
     r = {}
@@ -157,7 +169,7 @@ def crypt(tool, pw, a, b):
 
 def jobs():
     J = [('SK브로드밴드 B tv', lambda: skb_flat(1, 'realtime_list')), ('SK브로드밴드 B tv pop', lambda: skb_flat(49, 'pop/realtime_list')), ('KT스카이라이프', sky),
-         ('KCTV제주방송', jeju), ('KCTV광주방송 디지털', lambda: kctv(121, 'digital_channel.php')), ('KCTV광주방송 IP', lambda: kctv(122, 'iptv_channel.php')),
+         ('KCTV제주방송', jeju), ('서경방송', seokyung), ('KCTV광주방송 디지털', lambda: kctv(121, 'digital_channel.php')), ('KCTV광주방송 IP', lambda: kctv(122, 'iptv_channel.php')),
          ('푸른방송 디지털', lambda: gcs(119, ['premium', 'economy', 'basic', 'pay'])), ('푸른방송 8VSB', lambda: gcs(120, ['national', 'mandatory']))]
     for i, g in SKB.items():
         J.append((f'SK브로드밴드 {g} 디지털', lambda i=i, g=g: skb_cable(i, g, '3', 'NT00001927')))
